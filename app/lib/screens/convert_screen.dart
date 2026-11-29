@@ -60,6 +60,7 @@ class _ConvertScreenState extends State<ConvertScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => countAdAction()); // opening this screen
     _action = _ActionType.saveToDownloads;
   }
 

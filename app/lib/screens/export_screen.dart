@@ -108,6 +108,7 @@ class _ExportScreenState extends State<ExportScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => countAdAction()); // opening this screen
     _scanProvider = Provider.of<ScanProvider>(context, listen: false);
     _inkController = InkController(onChange: () { if (mounted) { setState(() {}); _persistSignature(); } });
     if (widget.documentIds.length == 1) _previewPage = _scanProvider.viewedPageFor(widget.documentIds.first);

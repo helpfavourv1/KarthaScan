@@ -1,10 +1,12 @@
-import 'dart:async' show Completer, unawaited;
+import 'dart:async' show Completer, Timer, unawaited;
 import 'dart:convert';
 import 'dart:io' show Platform;
+import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'ad_consent_service.dart';
 import 'ad_pacing_service.dart';
+import 'ad_touch_counter.dart';
 import 'modal_moment_gate.dart';
 import 'reward_service.dart';
 
@@ -57,17 +59,62 @@ class InterstitialAdService {
     await done.future.timeout(const Duration(seconds: 8), onTimeout: () {});
   }
 
+  bool? _removedCache;
+  DateTime? _removedCacheAt;
+
+  Future<bool> _adsRemovedFast() async {
+    final DateTime now = DateTime.now();
+    final DateTime? at = _removedCacheAt;
+    if (_removedCache != null && at != null && now.difference(at) < const Duration(seconds: 5)) return _removedCache!;
+    _removedCache = await adsRemovedCached();
+    _removedCacheAt = now;
+    return _removedCache!;
+  }
+
+  /// How long the screen must stay untouched before a pending ad shows.
+  static const Duration calmFor = Duration(seconds: 1);
+
+  Timer? _showTimer;
+
+  /// A finger went down: an ad that was about to show waits for the next calm moment.
+  void holdForTouch() {
+    _showTimer?.cancel();
+    _showTimer = null;
+  }
+
+  /// True when nothing is going on that an ad would interrupt.
+  bool _isCalm() {
+    if (AdTouchCounter.instance.activePointers > 0) return false;
+    if (BlockingDialogWatcher.blocking > 0) return false;
+    if (RewardService.instance.offerInProgress || RewardService.instance.isActive()) return false;
+    final AppLifecycleState? life = WidgetsBinding.instance.lifecycleState;
+    if (life != null && life != AppLifecycleState.resumed) return false;
+    final views = WidgetsBinding.instance.platformDispatcher.views;
+    if (views.isNotEmpty && views.first.viewInsets.bottom > 0) return false; // keyboard open
+    return true;
+  }
+
+  void _scheduleShow() {
+    _showTimer?.cancel();
+    _showTimer = Timer(calmFor, () {
+      _showTimer = null;
+      // Not calm: the ad stays pending and the next finished touch tries again.
+      if (!_isCalm()) return;
+      unawaited(_tryShow().catchError((_) {}));
+    });
+  }
+
   /// Called when the person finishes a counted action. It adds one to the
-  /// tally and, if an ad is pending and allowed, shows it.
+  /// tally and, if an ad is pending and allowed, shows it once things are calm.
   Future<void> onAction() async {
     // Ad bookkeeping must never be able to break the action it follows.
     try {
-      if (await adsRemovedCached()) return;
       // While a reward is running nothing counts and no ad shows.
       if (RewardService.instance.isActive()) return;
+      if (await _adsRemovedFast()) return;
       final bool attempt = await AdPacingService.instance.registerAction();
       if (!attempt) return;
-      await _tryShow();
+      _scheduleShow();
     } catch (_) {}
   }
 

@@ -1,3 +1,4 @@
+import 'core/services/ad_touch_counter.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -45,6 +46,7 @@ GoRouter buildRouter({String initialLocation = '/'}) {
   return GoRouter(
     initialLocation: initialLocation,
     navigatorKey: _navigatorKey,
+    observers: <NavigatorObserver>[BlockingDialogWatcher()],
     routes: <RouteBase>[
       GoRoute(
         path: '/',

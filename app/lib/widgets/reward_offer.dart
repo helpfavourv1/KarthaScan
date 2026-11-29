@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../core/providers/subscription_provider.dart';
 import '../core/services/ad_consent_service.dart';
+import '../core/services/ad_touch_counter.dart';
 import '../core/services/reward_service.dart';
 import '../core/services/rewarded_ad_service.dart';
 import '../l10n/app_localizations.dart';
@@ -21,6 +22,16 @@ String _left(Duration d) {
 
 /// Every entry point goes through here: a clear confirmation first, then the ad.
 Future<void> startRewardOffer(BuildContext callerContext) async {
+  if (RewardService.instance.offerInProgress) return;
+  RewardService.instance.offerInProgress = true;
+  try {
+    await _runRewardOffer(callerContext);
+  } finally {
+    RewardService.instance.offerInProgress = false;
+  }
+}
+
+Future<void> _runRewardOffer(BuildContext callerContext) async {
   // The prompt listener sits above the app's navigator, so a sheet cannot open from
   // its own context. Always open from the navigator's own context.
   final BuildContext context = rootOverlayContext() ?? callerContext;
@@ -30,7 +41,7 @@ Future<void> startRewardOffer(BuildContext callerContext) async {
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (BuildContext ctx) => SafeArea(
+    builder: (BuildContext ctx) => AdExempt(child: SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
         child: Column(
@@ -47,7 +58,7 @@ Future<void> startRewardOffer(BuildContext callerContext) async {
           ],
         ),
       ),
-    ),
+    )),
   );
   if (yes != true) return;
   if (!RewardedAdService.instance.loaded.value) {
@@ -103,7 +114,7 @@ class _RewardHomeCardState extends State<RewardHomeCard> {
         if (!show) return const SizedBox.shrink();
         final AppLocalizations l10n = AppLocalizations.of(context);
         final ColorScheme cs = Theme.of(context).colorScheme;
-        return Padding(
+        return AdExempt(child: Padding(
           padding: const EdgeInsets.fromLTRB(0, 4, 0, 4),
           child: Material(
             color: cs.secondaryContainer,
@@ -129,7 +140,7 @@ class _RewardHomeCardState extends State<RewardHomeCard> {
               ),
             ),
           ),
-        );
+        ));
       },
     );
   }
@@ -183,29 +194,29 @@ class _RewardTileState extends State<RewardTile> {
         }
         final bool enabled = !active && !capped;
         if (widget.asButton) {
-          return Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+          return AdExempt(child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
             OutlinedButton.icon(
               onPressed: enabled ? () => startRewardOffer(context) : null,
               icon: const Icon(Icons.play_circle_outline),
               label: Text(title, textAlign: TextAlign.center),
             ),
             if (sub2 != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(sub2, style: Theme.of(context).textTheme.bodySmall)),
-          ]);
+          ]));
         }
-        return ListTile(
+        return AdExempt(child: ListTile(
           leading: const Icon(Icons.play_circle_outline),
           title: Text(title),
           subtitle: sub2 == null ? null : Text(sub2),
           enabled: enabled,
           onTap: enabled ? () => startRewardOffer(context) : null,
-        );
+        ));
       },
     );
   }
 }
 
-/// Shows the short "Tired of ads?" message after an interstitial closes,
-/// at most once per day and only when the card rules allow it.
+/// Shows the short "Tired of ads?" chip after every interstitial closes,
+/// when the card rules allow it.
 class RewardPromptListener extends StatefulWidget {
   const RewardPromptListener({super.key, required this.child});
   final Widget child;
@@ -273,7 +284,7 @@ class RewardPromptListenerState extends State<RewardPromptListener> {
         top: top,
         left: 12,
         right: 12,
-        child: Material(
+        child: AdExempt(child: Material(
           key: const ValueKey<String>('rewardChip'),
           elevation: 6,
           borderRadius: BorderRadius.circular(14),
@@ -281,9 +292,16 @@ class RewardPromptListenerState extends State<RewardPromptListener> {
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(14, 4, 4, 4),
             child: Row(children: <Widget>[
-              Expanded(child: Text(l10n.rewardPrompt, style: TextStyle(color: Theme.of(c).colorScheme.onInverseSurface, fontSize: 13))),
-              TextButton(
+              Expanded(child: Text(l10n.rewardPrompt, style: TextStyle(color: Theme.of(c).colorScheme.onInverseSurface, fontSize: 14, fontWeight: FontWeight.w600))),
+              FilledButton(
                 key: const ValueKey<String>('rewardChipWatch'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Theme.of(c).colorScheme.onInverseSurface,
+                  foregroundColor: Theme.of(c).colorScheme.inverseSurface,
+                  textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  minimumSize: const Size(0, 40),
+                ),
                 onPressed: () {
                   _hideChip();
                   unawaited(startRewardOffer(c));
@@ -294,11 +312,14 @@ class RewardPromptListenerState extends State<RewardPromptListener> {
                 key: const ValueKey<String>('rewardChipClose'),
                 visualDensity: VisualDensity.compact,
                 icon: Icon(Icons.close, size: 18, color: Theme.of(c).colorScheme.onInverseSurface),
-                onPressed: _hideChip,
+                onPressed: () {
+                  _hideChip();
+                  unawaited(RewardService.instance.dismissChip());
+                },
               ),
             ]),
           ),
-        ),
+        )),
       ),
     );
     overlay.insert(_chip!);

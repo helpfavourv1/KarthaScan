@@ -67,6 +67,7 @@ class _FullScreenEditScreenState extends State<FullScreenEditScreen> with Docume
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => countAdAction()); // opening this screen
     _scanProvider = Provider.of<ScanProvider>(context, listen: false);
     _inkController = InkController(onChange: _persistSignature);
     _ocrService = OcrService();

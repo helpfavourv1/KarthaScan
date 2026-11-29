@@ -15,8 +15,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///   While a reward runs (and so until it expires) neither shows.
 /// - Dismissing the card with its X hides the card and the chip until
 ///   [dismissHideInterstitials] more interstitials have been shown.
-/// - The chip shows after every [promptEveryInterstitials]th interstitial
-///   (2nd, 4th, 6th ...), counted over the life of the install.
+/// - The chip shows after every interstitial. Closing the chip with its own
+///   button makes it come back after [chipDismissHideInterstitials] more.
 class RewardService {
   RewardService._();
   @visibleForTesting
@@ -24,9 +24,9 @@ class RewardService {
   static final RewardService instance = RewardService._();
 
   static const Duration rewardLength = Duration(hours: 1);
-  static const int dailyCap = 21;
-  static const int dismissHideInterstitials = 4;
-  static const int promptEveryInterstitials = 2;
+  static const int dailyCap = 24;
+  static const int dismissHideInterstitials = 2;
+  static const int chipDismissHideInterstitials = 2;
 
   static const String _endsKey = 'reward.ends_at';
   static const String _claimsKey = 'reward.claims_today';
@@ -35,6 +35,7 @@ class RewardService {
   static const String _countKey = 'reward.interstitial_count';
   static const String _hiddenUntilCountKey = 'reward.hidden_until_count';
   static const String _promptedAtKey = 'reward.prompted_at_count';
+  static const String _chipHiddenUntilKey = 'reward.chip_hidden_until_count';
 
   DateTime? endsAt;
   int _claims = 0;
@@ -43,6 +44,11 @@ class RewardService {
   int interstitialCount = 0;
   int _hiddenUntilCount = 0;
   int _promptedAtCount = 0;
+  int _chipHiddenUntilCount = 0;
+
+  /// True from the moment a reward offer is opened until it is finished, so no
+  /// full-screen ad shows on top of it.
+  bool offerInProgress = false;
   bool get interstitialSeen => interstitialCount > 0;
 
   /// True while a reward is running. Banners and interstitials listen to this.
@@ -67,6 +73,7 @@ class RewardService {
     interstitialCount = prefs.getInt(_countKey) ?? ((prefs.getBool(_seenKey) ?? false) ? 1 : 0);
     _hiddenUntilCount = prefs.getInt(_hiddenUntilCountKey) ?? 0;
     _promptedAtCount = prefs.getInt(_promptedAtKey) ?? 0;
+    _chipHiddenUntilCount = prefs.getInt(_chipHiddenUntilKey) ?? 0;
     _refreshActive(now ?? DateTime.now());
   }
 
@@ -79,6 +86,7 @@ class RewardService {
     await prefs.setBool(_seenKey, interstitialSeen);
     await prefs.setInt(_hiddenUntilCountKey, _hiddenUntilCount);
     await prefs.setInt(_promptedAtKey, _promptedAtCount);
+    await prefs.setInt(_chipHiddenUntilKey, _chipHiddenUntilCount);
   }
 
   void _notify() => changes.value++;
@@ -177,8 +185,14 @@ class RewardService {
     final DateTime t = now ?? DateTime.now();
     return eligible(now: t, adsRemoved: adsRemoved, adsAllowed: adsAllowed, adLoaded: adLoaded) &&
         _outsideHiddenWindow(t) &&
-        interstitialCount % promptEveryInterstitials == 0 &&
+        interstitialCount >= _chipHiddenUntilCount &&
         _promptedAtCount != interstitialCount;
+  }
+
+  /// The close button on the chip: it comes back after the next few interstitials.
+  Future<void> dismissChip() async {
+    _chipHiddenUntilCount = interstitialCount + chipDismissHideInterstitials;
+    await _save();
   }
 
   Future<void> markPromptShown({DateTime? now}) async {

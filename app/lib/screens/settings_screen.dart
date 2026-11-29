@@ -1,3 +1,4 @@
+import '../core/services/interstitial_ad_service.dart';
 import 'dart:ui' show PlatformDispatcher;
 import 'dart:io' show Platform;
 import 'package:package_info_plus/package_info_plus.dart';
@@ -39,6 +40,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => countAdAction()); // opening this screen
     _settingsProvider = Provider.of<SettingsProvider>(context, listen: false);
     _themeProvider = Provider.of<ThemeProvider>(context, listen: false);
     _subscriptionProvider = Provider.of<SubscriptionProvider>(context, listen: false);

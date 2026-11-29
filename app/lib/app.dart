@@ -1,3 +1,4 @@
+import 'core/services/ad_touch_counter.dart';
 import 'core/services/reward_service.dart';
 import 'core/services/rewarded_ad_service.dart';
 import 'widgets/reward_offer.dart';
@@ -81,6 +82,8 @@ class _KatharScanAppState extends State<KatharScanApp> with WidgetsBindingObserv
       _router = buildRouter(initialLocation: hasSeen ? '/' : '/onboarding');
       _isRouterReady = true;
     });
+    AdTouchCounter.instance.start(_router);
+    AdTypingCounter.instance.start();
   }
 
   @override
