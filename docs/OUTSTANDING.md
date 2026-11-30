@@ -313,3 +313,14 @@ Storage hygiene gaps found when audited (not yet built):
 - Rule changed to 7 counted actions and a 7-minute gap (was 9 and 9). Failed-attempt retry stays 60 s.
 - Now also counted: Clear page, Clear all pages (annotate, watermark, text/note/date/checkbox/seal/Fill stamps, signatures) and Revert. "Clear this" is still not counted.
 - Also counted now: Clear this (all kinds) and deleting a saved Fill phrase. Annotation/watermark/stamp Clear this/page/all pages are counted in clearWithUndo (the earlier count in the mixin clear functions never ran: those callbacks do not reach the buttons).
+
+## Ads: current rules (2026-11-30, supersedes the 9/7-action notes above)
+Interstitials
+- Tally is 1: any counted touch makes an ad pending. Gap between ads is 5 minutes. A fresh install also waits 5 minutes from its first launch (saved as `ad_pacing.first_launch`); once an ad has shown, the gap counts from that ad. Failed attempt retries after 60 s. No daily cap.
+- Everything counts except: onboarding, paywall (open/purchase/restore), camera/gallery/file pickers opening, language picker, licences, backup screen taps (explicit completions still count), debug logs, reward interactions, consent, notifications, loading, auto-save. Gestures count once at the end; typing counts once on commit or blur. Implemented by `AdTouchCounter` (global pointer-up), `AdTypingCounter`, and screen-open counts; `AdExempt` marks reward UI.
+- An ad fires about 1 s after the last touch, never mid-gesture, never with the keyboard open, over a progress dialog or over a reward offer, and only in the foreground. Never for ad-free users or during a reward.
+Rewarded
+- 2 finished videos start 1 hour ad-free, counting down (banners and interstitials off). A first video is kept 30 minutes, then forgotten. Nothing more can be earned while the hour runs, so there is no daily cap and no expiry rule beyond the countdown. After video 1 the offer sheet reopens showing "1 of 2".
+- Home card and chip: only if ads allowed and not removed, a rewarded ad loaded, an interstitial has been shown, and no hour is running. Chip shows 4 s after every interstitial closes, for 12 s. Card X hides card and chip for 2 more interstitials. Chip close hides the chip until 2 more interstitials. Chip Watch button is bold.
+- Open: phone check that tapping Watch/chip does not itself trigger an ad (relies on the reward buttons marking the touch exempt before the global counter sees it); two real videos in a row; native review of the reward wording (27 languages); real ad unit IDs (still Google test IDs).
+- Economics (benchmarks from Playwire/Playio, games not utility apps): break-even is roughly 15-25 active minutes inside the free hour; real numbers needed after launch (videos started vs hours granted, interstitials per active user, effect on ad-removal purchases).
