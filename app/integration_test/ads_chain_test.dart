@@ -47,9 +47,9 @@ void main() {
     }
     row('AD0-ready', RewardedAdService.instance.loaded.value, state());
 
-    for (int round = 1; round <= 2; round++) {
+    for (int round = 1; round <= 3; round++) {
       final int before = RewardService.instance.interstitialCount;
-      if (round == 2) {
+      if (round >= 2) {
         // Skip the 5-minute wait so the second ad can fire.
         await AdPacingService.instance.recordAdShown(now: longAgo);
       }
