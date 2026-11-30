@@ -765,15 +765,15 @@
   "lowStorageMessage": "Vapaata tilaa ei ole tarpeeksi. Tähän tarvitaan noin {needed}, mutta vapaana on vain {free}. Vapauta tilaa ja yritä uudelleen.",
   "rateAppLabel": "Arvostele KatharScan",
   "languageSystemDefault": "Järjestelmän oletus",
-  "rewardCardTitle": "Kyllästyitkö mainoksiin? Saat 1 tunnin ilman mainoksia",
-  "rewardWatchButton": "Katso mainos, saat 1 tunnin ilman mainoksia",
+  "rewardCardTitle": "Kyllästynyt mainoksiin? Katso 2 videota, saat 1 tunnin ilman mainoksia",
+  "rewardWatchButton": "Katso 2 videota, saat 1 tunnin ilman mainoksia",
   "rewardWatch": "Katso",
   "rewardNoThanks": "Ei kiitos",
-  "rewardSheetBody": "Katso lyhyt video – se on ilmaista – ja saat 1 tunnin ilman mainoksia. Jos suljet sen etuajassa, et saa palkintoa.",
+  "rewardSheetBody": "Katso 2 lyhyttä videota, se on ilmaista, ja saat 1 tunnin ilman mainoksia. Liian aikaisin suljettu video ei lasketa.",
   "rewardActiveUntil": "Mainokset pois päältä klo {time} asti",
-  "rewardStatus": "{left} jäljellä · {used}/24 käytetty tänään",
-  "rewardBackTomorrow": "Takaisin huomenna",
-  "rewardPrompt": "Kyllästyitkö mainoksiin? Saat 1 tunnin ilman mainoksia",
+  "rewardStatus": "{left} jäljellä",
+  "rewardPrompt": "Kyllästynyt mainoksiin? Katso 2 videota, saat 1 tunnin ilman mainoksia",
   "rewardNotReady": "Mainosta ei ole juuri nyt valmiina. Yritä hetken kuluttua uudelleen.",
-  "allToolsLabel": "Kaikki työkalut"
+  "allToolsLabel": "Kaikki työkalut",
+  "rewardProgress": "{done}/{total} videota katsottu"
 }

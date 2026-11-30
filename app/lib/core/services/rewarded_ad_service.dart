@@ -8,7 +8,7 @@ import 'ad_consent_service.dart';
 import 'interstitial_ad_service.dart';
 import 'reward_service.dart';
 
-/// Loads and shows the rewarded video behind "Watch an ad, get 6 hours ad-free".
+/// Loads and shows the rewarded video behind "Watch 2 videos, get 1 hour ad-free".
 /// The person always chooses to watch; the reward is granted only when Google
 /// reports the video was earned.
 class RewardedAdService {
@@ -33,7 +33,7 @@ class RewardedAdService {
     try {
       if (_ad != null || _loading) return;
       if (await InterstitialAdService.instance.adsRemovedCached()) return;
-      if (RewardService.instance.isActive() || RewardService.instance.capReached()) return;
+      if (RewardService.instance.isActive()) return;
       if (!AdConsentService.instance.adsReady.value) {
         if (!_waitingForConsent) {
           _waitingForConsent = true;
@@ -69,7 +69,8 @@ class RewardedAdService {
     }
   }
 
-  /// Plays the ad. Returns true when the reward was earned and granted.
+  /// Plays the ad. Returns true when the video was finished (the reward starts
+  /// once enough videos are done; see [RewardService.grant]).
   Future<bool> show() async {
     final RewardedAd? ad = _ad;
     if (ad == null) {

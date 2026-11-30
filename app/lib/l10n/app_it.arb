@@ -765,15 +765,15 @@
   "lowStorageMessage": "Spazio libero insufficiente. Servono circa {needed}, ma sono disponibili solo {free}. Libera spazio e riprova.",
   "rateAppLabel": "Valuta KatharScan",
   "languageSystemDefault": "Predefinito di sistema",
-  "rewardCardTitle": "Stanco delle pubblicità? Ottieni 1 ora senza pubblicità",
-  "rewardWatchButton": "Guarda un annuncio, ottieni 1 ora senza pubblicità",
+  "rewardCardTitle": "Stufo delle pubblicità? Guarda 2 video, 1 ora senza pubblicità",
+  "rewardWatchButton": "Guarda 2 video, 1 ora senza pubblicità",
   "rewardWatch": "Guarda",
   "rewardNoThanks": "No, grazie",
-  "rewardSheetBody": "Guarda un breve video, è gratis, e ottieni 1 ora senza pubblicità. Chiudendo prima non ricevi il premio.",
+  "rewardSheetBody": "Guarda 2 brevi video, è gratis, e ottieni 1 ora senza pubblicità. Un video chiuso in anticipo non conta.",
   "rewardActiveUntil": "Pubblicità disattivate fino alle {time}",
-  "rewardStatus": "{left} rimaste · {used} su 24 usate oggi",
-  "rewardBackTomorrow": "Torna domani",
-  "rewardPrompt": "Stanco delle pubblicità? Ottieni 1 ora senza pubblicità",
+  "rewardStatus": "{left} rimanenti",
+  "rewardPrompt": "Stufo delle pubblicità? Guarda 2 video, 1 ora senza pubblicità",
   "rewardNotReady": "Nessun annuncio pronto al momento. Riprova tra poco.",
-  "allToolsLabel": "Tutti gli strumenti"
+  "allToolsLabel": "Tutti gli strumenti",
+  "rewardProgress": "{done} video su {total} guardati"
 }

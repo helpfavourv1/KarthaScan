@@ -765,15 +765,15 @@
   "lowStorageMessage": "Không đủ dung lượng trống. Việc này cần khoảng {needed}, nhưng chỉ còn {free}. Hãy giải phóng bớt dung lượng rồi thử lại.",
   "rateAppLabel": "Đánh giá KatharScan",
   "languageSystemDefault": "Mặc định của hệ thống",
-  "rewardCardTitle": "Chán quảng cáo? Nhận 1 giờ không quảng cáo",
-  "rewardWatchButton": "Xem một quảng cáo, nhận 1 giờ không quảng cáo",
+  "rewardCardTitle": "Chán quảng cáo? Xem 2 video, được 1 giờ không quảng cáo",
+  "rewardWatchButton": "Xem 2 video, được 1 giờ không quảng cáo",
   "rewardWatch": "Xem",
   "rewardNoThanks": "Không, cảm ơn",
-  "rewardSheetBody": "Xem một video ngắn, miễn phí, để nhận 1 giờ không quảng cáo. Đóng sớm sẽ không có phần thưởng.",
+  "rewardSheetBody": "Xem 2 video ngắn, miễn phí, và nhận 1 giờ không quảng cáo. Video đóng sớm sẽ không được tính.",
   "rewardActiveUntil": "Quảng cáo tắt đến {time}",
-  "rewardStatus": "Còn {left} · đã dùng {used}/24 hôm nay",
-  "rewardBackTomorrow": "Quay lại vào ngày mai",
-  "rewardPrompt": "Chán quảng cáo? Nhận 1 giờ không quảng cáo",
+  "rewardStatus": "Còn {left}",
+  "rewardPrompt": "Chán quảng cáo? Xem 2 video, được 1 giờ không quảng cáo",
   "rewardNotReady": "Hiện chưa có quảng cáo sẵn sàng. Hãy thử lại sau giây lát.",
-  "allToolsLabel": "Tất cả công cụ"
+  "allToolsLabel": "Tất cả công cụ",
+  "rewardProgress": "Đã xem {done}/{total} video"
 }

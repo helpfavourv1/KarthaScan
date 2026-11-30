@@ -3,15 +3,17 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show ValueNotifier, visibleForTesting;
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// "Watch one ad, get 1 hour ad-free" bookkeeping.
+/// "Watch 2 videos, get 1 hour ad-free" bookkeeping.
 ///
 /// Holds only state and rules, so it can be tested on a fake clock. The ad
 /// itself is [RewardedAdService]; the screens are in widgets/reward_offer.dart.
 ///
-/// - A reward lasts [rewardLength]; up to [dailyCap] can be claimed per local day.
+/// - [videosPerReward] finished videos start a reward of [rewardLength]. A first
+///   video is remembered for [progressHold]. While a reward runs nobody can watch
+///   more, so no daily cap is needed.
 /// - The Home card and the after-interstitial chip only appear when
 ///   [eligible]: no ad removal, no active reward, ads allowed, a rewarded ad
-///   loaded, an interstitial has been shown before, and the daily cap not used.
+///   loaded and an interstitial has been shown before.
 ///   While a reward runs (and so until it expires) neither shows.
 /// - Dismissing the card with its X hides the card and the chip until
 ///   [dismissHideInterstitials] more interstitials have been shown.
@@ -24,13 +26,14 @@ class RewardService {
   static final RewardService instance = RewardService._();
 
   static const Duration rewardLength = Duration(hours: 1);
-  static const int dailyCap = 24;
+  static const int videosPerReward = 2;
+  static const Duration progressHold = Duration(minutes: 30);
   static const int dismissHideInterstitials = 2;
   static const int chipDismissHideInterstitials = 2;
 
   static const String _endsKey = 'reward.ends_at';
-  static const String _claimsKey = 'reward.claims_today';
-  static const String _claimsDayKey = 'reward.claims_day';
+  static const String _progressKey = 'reward.videos_watched';
+  static const String _progressAtKey = 'reward.videos_watched_at';
   static const String _seenKey = 'reward.interstitial_seen';
   static const String _countKey = 'reward.interstitial_count';
   static const String _hiddenUntilCountKey = 'reward.hidden_until_count';
@@ -38,8 +41,8 @@ class RewardService {
   static const String _chipHiddenUntilKey = 'reward.chip_hidden_until_count';
 
   DateTime? endsAt;
-  int _claims = 0;
-  String? _claimsDay;
+  int _progress = 0;
+  DateTime? _progressAt;
   /// Interstitials really shown, over the life of the install.
   int interstitialCount = 0;
   int _hiddenUntilCount = 0;
@@ -68,8 +71,8 @@ class RewardService {
   Future<void> initialize({DateTime? now}) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     endsAt = DateTime.tryParse(prefs.getString(_endsKey) ?? '');
-    _claims = prefs.getInt(_claimsKey) ?? 0;
-    _claimsDay = prefs.getString(_claimsDayKey);
+    _progress = prefs.getInt(_progressKey) ?? 0;
+    _progressAt = DateTime.tryParse(prefs.getString(_progressAtKey) ?? '');
     interstitialCount = prefs.getInt(_countKey) ?? ((prefs.getBool(_seenKey) ?? false) ? 1 : 0);
     _hiddenUntilCount = prefs.getInt(_hiddenUntilCountKey) ?? 0;
     _promptedAtCount = prefs.getInt(_promptedAtKey) ?? 0;
@@ -80,8 +83,8 @@ class RewardService {
   Future<void> _save() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     if (endsAt != null) await prefs.setString(_endsKey, endsAt!.toIso8601String());
-    await prefs.setInt(_claimsKey, _claims);
-    if (_claimsDay != null) await prefs.setString(_claimsDayKey, _claimsDay!);
+    await prefs.setInt(_progressKey, _progress);
+    if (_progressAt != null) await prefs.setString(_progressAtKey, _progressAt!.toIso8601String());
     await prefs.setInt(_countKey, interstitialCount);
     await prefs.setBool(_seenKey, interstitialSeen);
     await prefs.setInt(_hiddenUntilCountKey, _hiddenUntilCount);
@@ -119,23 +122,34 @@ class RewardService {
     return d.isNegative ? Duration.zero : d;
   }
 
-  /// Rewards claimed on the local day of [now].
-  int claimsUsed([DateTime? now]) => _claimsDay == dayKey(now ?? DateTime.now()) ? _claims : 0;
-
-  bool capReached([DateTime? now]) => claimsUsed(now) >= dailyCap;
-
-  /// The person watched the whole ad: start the reward.
-  Future<void> grant({DateTime? now}) async {
+  /// Videos finished toward the next reward (0 or 1), forgotten after [progressHold].
+  int videosWatched([DateTime? now]) {
     final DateTime t = now ?? DateTime.now();
-    final String today = dayKey(t);
-    if (_claimsDay != today) {
-      _claimsDay = today;
-      _claims = 0;
+    final DateTime? at = _progressAt;
+    if (_progress == 0 || at == null) return 0;
+    final Duration age = t.difference(at);
+    if (age >= progressHold) return 0;
+    return _progress;
+  }
+
+  /// The person watched a whole video. Returns true when this one started the reward.
+  Future<bool> grant({DateTime? now}) async {
+    final DateTime t = now ?? DateTime.now();
+    if (isActive(t)) return false;
+    final int done = videosWatched(t) + 1;
+    if (done >= videosPerReward) {
+      _progress = 0;
+      _progressAt = null;
+      endsAt = t.add(rewardLength);
+      await _save();
+      _refreshActive(t);
+      return true;
     }
-    _claims++;
-    endsAt = t.add(rewardLength);
+    _progress = done;
+    _progressAt = t;
     await _save();
-    _refreshActive(t);
+    _notify();
+    return false;
   }
 
   /// The X on the Home card: card and chip stay away for the next few interstitials.
@@ -161,7 +175,7 @@ class RewardService {
     required bool adLoaded,
   }) {
     final DateTime t = now ?? DateTime.now();
-    return !adsRemoved && adsAllowed && adLoaded && interstitialSeen && !isActive(t) && !capReached(t);
+    return !adsRemoved && adsAllowed && adLoaded && interstitialSeen && !isActive(t);
   }
 
   bool _outsideHiddenWindow(DateTime t) => interstitialCount >= _hiddenUntilCount;

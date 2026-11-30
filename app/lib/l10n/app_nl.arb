@@ -765,15 +765,15 @@
   "lowStorageMessage": "Onvoldoende vrije ruimte. Hiervoor is ongeveer {needed} nodig, maar er is slechts {free} vrij. Maak ruimte vrij en probeer het opnieuw.",
   "rateAppLabel": "Beoordeel KatharScan",
   "languageSystemDefault": "Systeemstandaard",
-  "rewardCardTitle": "Genoeg van advertenties? Krijg 1 uur zonder advertenties",
-  "rewardWatchButton": "Bekijk een advertentie, krijg 1 uur zonder advertenties",
+  "rewardCardTitle": "Genoeg van advertenties? Bekijk 2 video's, 1 uur reclamevrij",
+  "rewardWatchButton": "Bekijk 2 video's, 1 uur reclamevrij",
   "rewardWatch": "Bekijken",
   "rewardNoThanks": "Nee, bedankt",
-  "rewardSheetBody": "Bekijk een korte video, het is gratis, en krijg 1 uur zonder advertenties. Eerder sluiten levert geen beloning op.",
+  "rewardSheetBody": "Bekijk 2 korte video's, het is gratis, en krijg 1 uur zonder advertenties. Een te vroeg gesloten video telt niet mee.",
   "rewardActiveUntil": "Advertenties staan uit tot {time}",
-  "rewardStatus": "Nog {left} · {used} van 24 vandaag gebruikt",
-  "rewardBackTomorrow": "Morgen weer",
-  "rewardPrompt": "Genoeg van advertenties? Krijg 1 uur zonder advertenties",
+  "rewardStatus": "Nog {left}",
+  "rewardPrompt": "Genoeg van advertenties? Bekijk 2 video's, 1 uur reclamevrij",
   "rewardNotReady": "Er is nu geen advertentie klaar. Probeer het zo opnieuw.",
-  "allToolsLabel": "Alle hulpmiddelen"
+  "allToolsLabel": "Alle hulpmiddelen",
+  "rewardProgress": "{done} van {total} video's bekeken"
 }

@@ -52,6 +52,14 @@ Future<void> _runRewardOffer(BuildContext callerContext) async {
             Text(l10n.rewardCardTitle, style: Theme.of(ctx).textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(l10n.rewardSheetBody),
+            if (RewardService.instance.videosWatched() > 0) ...<Widget>[
+              const SizedBox(height: 8),
+              Text(
+                l10n.rewardProgress(RewardService.instance.videosWatched(), RewardService.videosPerReward),
+                key: const ValueKey<String>('rewardProgress'),
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ],
             const SizedBox(height: 16),
             FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.rewardWatch)),
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.rewardNoThanks)),
@@ -67,9 +75,13 @@ Future<void> _runRewardOffer(BuildContext callerContext) async {
     return;
   }
   final bool ok = await RewardedAdService.instance.show();
-  if (ok && context.mounted) {
+  if (!ok || !context.mounted) return;
+  if (RewardService.instance.isActive()) {
     final DateTime end = RewardService.instance.endsAt ?? DateTime.now();
     messenger.showSnackBar(SnackBar(content: Text(l10n.rewardActiveUntil(_clock(context, end)))));
+  } else {
+    // First of two videos: go straight back to the offer, now showing 1 of 2.
+    await _runRewardOffer(callerContext);
   }
 }
 
@@ -182,17 +194,14 @@ class _RewardTileState extends State<RewardTile> {
         final AppLocalizations l10n = AppLocalizations.of(context);
         final RewardService r = RewardService.instance;
         final bool active = r.isActive();
-        final bool capped = r.capReached();
-        final String status = l10n.rewardStatus(_left(r.timeLeft()), r.claimsUsed());
+        final String status = l10n.rewardStatus(_left(r.timeLeft()));
         String title = l10n.rewardWatchButton;
         String? sub2;
         if (active) {
           title = l10n.rewardActiveUntil(_clock(context, r.endsAt!));
           sub2 = status;
-        } else if (capped) {
-          title = l10n.rewardBackTomorrow;
         }
-        final bool enabled = !active && !capped;
+        final bool enabled = !active;
         if (widget.asButton) {
           return AdExempt(child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
             OutlinedButton.icon(

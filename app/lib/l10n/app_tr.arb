@@ -765,15 +765,15 @@
   "lowStorageMessage": "Yeterli boş alan yok. Bunun için yaklaşık {needed} gerekiyor ancak yalnızca {free} boş. Biraz yer açıp tekrar deneyin.",
   "rateAppLabel": "KatharScan'i değerlendir",
   "languageSystemDefault": "Sistem varsayılanı",
-  "rewardCardTitle": "Reklamlardan bıktınız mı? 1 saat reklamsız kullanın",
-  "rewardWatchButton": "Bir reklam izleyin, 1 saat reklamsız kullanın",
+  "rewardCardTitle": "Reklamlardan bıktınız mı? 2 video izleyin, 1 saat reklamsız kullanın",
+  "rewardWatchButton": "2 video izleyin, 1 saat reklamsız kullanın",
   "rewardWatch": "İzle",
   "rewardNoThanks": "Hayır, teşekkürler",
-  "rewardSheetBody": "Kısa bir video izleyin, ücretsizdir, ve 1 saat reklamsız kullanın. Erken kapatırsanız ödül verilmez.",
+  "rewardSheetBody": "2 kısa video izleyin, ücretsiz, ve 1 saat reklamsız kullanın. Erken kapatılan video sayılmaz.",
   "rewardActiveUntil": "Reklamlar {time} saatine kadar kapalı",
-  "rewardStatus": "{left} kaldı · bugün 24 hakkın {used} tanesi kullanıldı",
-  "rewardBackTomorrow": "Yarın tekrar gelin",
-  "rewardPrompt": "Reklamlardan bıktınız mı? 1 saat reklamsız kullanın",
+  "rewardStatus": "{left} kaldı",
+  "rewardPrompt": "Reklamlardan bıktınız mı? 2 video izleyin, 1 saat reklamsız kullanın",
   "rewardNotReady": "Şu anda hazır reklam yok. Birazdan tekrar deneyin.",
-  "allToolsLabel": "Tüm araçlar"
+  "allToolsLabel": "Tüm araçlar",
+  "rewardProgress": "{total} videodan {done} tanesi izlendi"
 }

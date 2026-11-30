@@ -29,28 +29,44 @@ void main() {
     expect(r.shouldShowCard(now: t0, adsRemoved: false, adsAllowed: true, adLoaded: false), isFalse);
   });
 
-  test('grant gives 1 hour; card is away until the reward ends, then back', () async {
+  test('one video starts nothing; the second starts 1 hour; card is away until it ends', () async {
     await setUpService();
     await r.noteInterstitialShown();
-    await r.grant(now: t0);
-    expect(r.isActive(t0.add(const Duration(minutes: 59))), isTrue);
-    expect(r.isActive(t0.add(const Duration(hours: 1))), isFalse);
-    expect(card(t0.add(const Duration(minutes: 30))), isFalse);
-    expect(card(t0.add(const Duration(hours: 1, minutes: 1))), isTrue);
+    expect(await r.grant(now: t0), isFalse);
+    expect(r.videosWatched(t0), 1);
+    expect(r.isActive(t0), isFalse);
+    expect(card(t0), isTrue, reason: 'still offered after 1 of 2');
+    final t1 = t0.add(const Duration(minutes: 2));
+    expect(await r.grant(now: t1), isTrue);
+    expect(r.videosWatched(t1), 0);
+    expect(r.isActive(t1.add(const Duration(minutes: 59))), isTrue);
+    expect(r.isActive(t1.add(const Duration(hours: 1))), isFalse);
+    expect(card(t1.add(const Duration(minutes: 30))), isFalse);
+    expect(card(t1.add(const Duration(hours: 1, minutes: 1))), isTrue);
   });
 
-  test('cap of 24 per local day resets at midnight', () async {
+  test('a first video is forgotten after 30 minutes', () async {
     await setUpService();
-    await r.noteInterstitialShown();
-    for (var i = 0; i < 24; i++) {
-      await r.grant(now: t0.add(Duration(minutes: i * 2)));
+    await r.grant(now: t0);
+    expect(r.videosWatched(t0.add(const Duration(minutes: 29))), 1);
+    expect(r.videosWatched(t0.add(const Duration(minutes: 30))), 0);
+    expect(await r.grant(now: t0.add(const Duration(minutes: 31))), isFalse, reason: 'counts as a new first video');
+    expect(r.isActive(t0.add(const Duration(minutes: 32))), isFalse);
+  });
+
+  test('nothing more can be earned while the hour runs, and there is no daily limit', () async {
+    await setUpService();
+    await r.grant(now: t0);
+    await r.grant(now: t0);
+    expect(await r.grant(now: t0.add(const Duration(minutes: 10))), isFalse);
+    expect(r.videosWatched(t0.add(const Duration(minutes: 10))), 0);
+    // Back-to-back hours all day: each needs 2 videos and each is allowed.
+    var t = t0;
+    for (var i = 0; i < 12; i++) {
+      t = t.add(const Duration(hours: 1, minutes: 1));
+      await r.grant(now: t);
+      expect(await r.grant(now: t.add(const Duration(seconds: 30))), isTrue, reason: 'hour $i');
     }
-    final late = t0.add(const Duration(hours: 12));
-    expect(r.claimsUsed(late), 24);
-    expect(r.capReached(late), isTrue);
-    expect(card(late), isFalse);
-    expect(r.claimsUsed(DateTime(2026, 11, 23, 0, 5)), 0);
-    expect(r.capReached(DateTime(2026, 11, 23, 0, 5)), isFalse);
   });
 
   test('chip shows after every interstitial, once each', () async {
@@ -95,6 +111,7 @@ void main() {
     await setUpService();
     await r.noteInterstitialShown();
     await r.grant(now: t0);
+    await r.grant(now: t0);
     expect(r.shouldShowPrompt(now: t0.add(const Duration(minutes: 5)), adsRemoved: false, adsAllowed: true, adLoaded: true), isFalse);
   });
 
@@ -102,10 +119,13 @@ void main() {
     await setUpService();
     await r.noteInterstitialShown();
     await r.grant(now: t0);
+    final mid = RewardService.forTest();
+    await mid.initialize(now: t0.add(const Duration(minutes: 5)));
+    expect(mid.videosWatched(t0.add(const Duration(minutes: 5))), 1, reason: 'progress survives a restart');
+    await r.grant(now: t0.add(const Duration(minutes: 6)));
     final r2 = RewardService.forTest();
     await r2.initialize(now: t0.add(const Duration(minutes: 30)));
     expect(r2.isActive(t0.add(const Duration(minutes: 30))), isTrue);
-    expect(r2.claimsUsed(t0), 1);
     expect(r2.interstitialSeen, isTrue);
     expect(r2.interstitialCount, 1);
   });

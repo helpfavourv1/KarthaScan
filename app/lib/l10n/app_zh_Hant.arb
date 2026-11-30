@@ -672,15 +672,15 @@
   "lowStorageMessage": "可用空間不足。此操作大約需要 {needed}，但只剩 {free} 可用。請清出一些空間後再試。",
   "rateAppLabel": "為 KatharScan 評分",
   "languageSystemDefault": "系統預設",
-  "rewardCardTitle": "厭倦廣告了？免廣告 1 小時",
-  "rewardWatchButton": "觀看廣告，免廣告 1 小時",
+  "rewardCardTitle": "厭倦廣告？觀看2部影片，免廣告1小時",
+  "rewardWatchButton": "觀看2部影片，免廣告1小時",
   "rewardWatch": "觀看",
   "rewardNoThanks": "不用了",
-  "rewardSheetBody": "觀看一段短影片（免費），即可獲得 1 小時免廣告。提前關閉將不會獲得獎勵。",
+  "rewardSheetBody": "觀看2部短片，完全免費，即可獲得1小時無廣告。提前關閉的影片不會計入。",
   "rewardActiveUntil": "廣告已關閉，直到 {time}",
-  "rewardStatus": "剩餘 {left} · 今日已用 {used}/24 次",
-  "rewardBackTomorrow": "明天再來",
-  "rewardPrompt": "厭倦廣告了？免廣告 1 小時",
+  "rewardStatus": "剩餘{left}",
+  "rewardPrompt": "厭倦廣告？觀看2部影片，免廣告1小時",
   "rewardNotReady": "目前沒有可播放的廣告，請稍後再試。",
-  "allToolsLabel": "全部工具"
+  "allToolsLabel": "全部工具",
+  "rewardProgress": "已觀看 {done}/{total} 部影片"
 }

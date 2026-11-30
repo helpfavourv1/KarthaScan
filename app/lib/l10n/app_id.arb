@@ -672,15 +672,15 @@
   "lowStorageMessage": "Ruang kosong tidak cukup. Ini butuh sekitar {needed}, tetapi hanya {free} yang tersedia. Kosongkan sebagian ruang lalu coba lagi.",
   "rateAppLabel": "Beri nilai KatharScan",
   "languageSystemDefault": "Default sistem",
-  "rewardCardTitle": "Bosan iklan? Dapatkan 1 jam tanpa iklan",
-  "rewardWatchButton": "Tonton iklan, dapatkan 1 jam tanpa iklan",
+  "rewardCardTitle": "Bosan iklan? Tonton 2 video, bebas iklan 1 jam",
+  "rewardWatchButton": "Tonton 2 video, bebas iklan 1 jam",
   "rewardWatch": "Tonton",
   "rewardNoThanks": "Tidak, terima kasih",
-  "rewardSheetBody": "Tonton video singkat, gratis, dan dapatkan 1 jam tanpa iklan. Menutup lebih awal tidak memberi hadiah.",
+  "rewardSheetBody": "Tonton 2 video singkat, gratis, dan dapatkan 1 jam tanpa iklan. Video yang ditutup lebih awal tidak dihitung.",
   "rewardActiveUntil": "Iklan nonaktif hingga {time}",
-  "rewardStatus": "Sisa {left} · {used} dari 24 terpakai hari ini",
-  "rewardBackTomorrow": "Kembali besok",
-  "rewardPrompt": "Bosan iklan? Dapatkan 1 jam tanpa iklan",
+  "rewardStatus": "Sisa {left}",
+  "rewardPrompt": "Bosan iklan? Tonton 2 video, bebas iklan 1 jam",
   "rewardNotReady": "Belum ada iklan yang siap. Coba lagi sebentar lagi.",
-  "allToolsLabel": "Semua alat"
+  "allToolsLabel": "Semua alat",
+  "rewardProgress": "{done} dari {total} video ditonton"
 }

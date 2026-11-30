@@ -565,15 +565,15 @@
   "lowStorageMessage": "Ikkje nok ledig plass. Dette treng om lag {needed}, men berre {free} er ledig. Frigjer plass og prøv igjen.",
   "rateAppLabel": "Vurder KatharScan",
   "languageSystemDefault": "Systemstandard",
-  "rewardCardTitle": "Lei av reklame? Få 1 time utan reklame",
-  "rewardWatchButton": "Sjå ei reklame, få 1 time utan reklame",
+  "rewardCardTitle": "Lei av reklame? Sjå 2 videoar og få 1 time utan reklame",
+  "rewardWatchButton": "Sjå 2 videoar og få 1 time utan reklame",
   "rewardWatch": "Sjå",
   "rewardNoThanks": "Nei takk",
-  "rewardSheetBody": "Sjå ein kort video, det er gratis, og få 1 time utan reklame. Lukkar du tidleg, får du inga løn.",
+  "rewardSheetBody": "Sjå 2 korte videoar, det er gratis, og få 1 time utan reklame. Ein video som blir lukka for tidleg, tel ikkje.",
   "rewardActiveUntil": "Reklame er slått av til {time}",
-  "rewardStatus": "{left} att · {used} av 24 brukte i dag",
-  "rewardBackTomorrow": "Tilbake i morgon",
-  "rewardPrompt": "Lei av reklame? Få 1 time utan reklame",
+  "rewardStatus": "{left} att",
+  "rewardPrompt": "Lei av reklame? Sjå 2 videoar og få 1 time utan reklame",
   "rewardNotReady": "Ingen reklame er klar akkurat no. Prøv igjen om litt.",
-  "allToolsLabel": "Alle verktøy"
+  "allToolsLabel": "Alle verktøy",
+  "rewardProgress": "{done} av {total} videoar sedde"
 }

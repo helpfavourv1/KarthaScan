@@ -765,15 +765,15 @@
   "lowStorageMessage": "Inte tillräckligt med ledigt utrymme. Det behövs ungefär {needed}, men bara {free} är ledigt. Frigör utrymme och försök igen.",
   "rateAppLabel": "Betygsätt KatharScan",
   "languageSystemDefault": "Systemstandard",
-  "rewardCardTitle": "Trött på annonser? Få 1 timme utan annonser",
-  "rewardWatchButton": "Titta på en annons, få 1 timme utan annonser",
+  "rewardCardTitle": "Trött på annonser? Se 2 videor och få 1 timme utan annonser",
+  "rewardWatchButton": "Se 2 videor och få 1 timme utan annonser",
   "rewardWatch": "Titta",
   "rewardNoThanks": "Nej tack",
-  "rewardSheetBody": "Titta på en kort video, det är gratis, och få 1 timme utan annonser. Stänger du i förtid får du ingen belöning.",
+  "rewardSheetBody": "Se 2 korta videor, det är gratis, och få 1 timme utan annonser. En video som stängs för tidigt räknas inte.",
   "rewardActiveUntil": "Annonser är av till {time}",
-  "rewardStatus": "{left} kvar · {used} av 24 använda i dag",
-  "rewardBackTomorrow": "Tillbaka i morgon",
-  "rewardPrompt": "Trött på annonser? Få 1 timme utan annonser",
+  "rewardStatus": "{left} kvar",
+  "rewardPrompt": "Trött på annonser? Se 2 videor och få 1 timme utan annonser",
   "rewardNotReady": "Ingen annons är redo just nu. Försök igen om en stund.",
-  "allToolsLabel": "Alla verktyg"
+  "allToolsLabel": "Alla verktyg",
+  "rewardProgress": "{done} av {total} videor sedda"
 }

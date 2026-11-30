@@ -672,15 +672,15 @@
   "lowStorageMessage": "لا توجد مساحة كافية. يحتاج هذا إلى حوالي {needed}، لكن المتاح {free} فقط. أخلِ بعض المساحة وأعد المحاولة.",
   "rateAppLabel": "قيّم KatharScan",
   "languageSystemDefault": "افتراضي النظام",
-  "rewardCardTitle": "سئمت من الإعلانات؟ احصل على ساعة واحدة بلا إعلانات",
-  "rewardWatchButton": "شاهد إعلانًا واحصل على ساعة واحدة بلا إعلانات",
+  "rewardCardTitle": "سئمت من الإعلانات؟ شاهد فيديوهين واحصل على ساعة بلا إعلانات",
+  "rewardWatchButton": "شاهد فيديوهين واحصل على ساعة بلا إعلانات",
   "rewardWatch": "شاهد",
   "rewardNoThanks": "لا، شكرًا",
-  "rewardSheetBody": "شاهد فيديو قصيرًا مجانًا لتحصل على ساعة واحدة بلا إعلانات. الإغلاق المبكر لا يمنح المكافأة.",
+  "rewardSheetBody": "شاهد فيديوهين قصيرين، مجانًا، واحصل على ساعة بلا إعلانات. الفيديو الذي يُغلق مبكرًا لا يُحتسب.",
   "rewardActiveUntil": "الإعلانات متوقفة حتى {time}",
-  "rewardStatus": "متبقي {left} · استُخدم {used} من 24 اليوم",
-  "rewardBackTomorrow": "عد غدًا",
-  "rewardPrompt": "سئمت من الإعلانات؟ احصل على ساعة واحدة بلا إعلانات",
+  "rewardStatus": "متبقي {left}",
+  "rewardPrompt": "سئمت من الإعلانات؟ شاهد فيديوهين واحصل على ساعة بلا إعلانات",
   "rewardNotReady": "لا يوجد إعلان جاهز الآن. حاول مرة أخرى بعد قليل.",
-  "allToolsLabel": "كل الأدوات"
+  "allToolsLabel": "كل الأدوات",
+  "rewardProgress": "تمت مشاهدة {done} من {total} فيديوهات"
 }
