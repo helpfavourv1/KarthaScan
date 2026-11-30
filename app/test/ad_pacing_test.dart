@@ -9,9 +9,9 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
 
   group('settings', () {
-    test('1 action, 7 minutes, 60 second retry', () {
+    test('1 action, 5 minutes, 60 second retry', () {
       expect(AdPacingService.actionsPerAd, 1);
-      expect(AdPacingService.minGap, const Duration(minutes: 7));
+      expect(AdPacingService.minGap, const Duration(minutes: 5));
       expect(AdPacingService.retryAfterFailure, const Duration(seconds: 60));
     });
   });
@@ -34,13 +34,13 @@ void main() {
     });
   });
 
-  group('the 7 minute gap', () {
-    test('fires on the first counted action once 7 minutes have passed since the last ad', () async {
+  group('the 5 minute gap', () {
+    test('fires on the first counted action once 5 minutes have passed since the last ad', () async {
       final AdPacingService s = AdPacingService.forTest();
       await s.recordAdShown(now: t0);
       expect(await s.registerAction(now: at(1)), isFalse);
-      expect(await s.registerAction(now: at(6, 59)), isFalse);
-      expect(await s.registerAction(now: at(7)), isTrue);
+      expect(await s.registerAction(now: at(4, 59)), isFalse);
+      expect(await s.registerAction(now: at(5)), isTrue);
     });
 
     test('the tally and pending flag reset only when an ad really shows', () async {
@@ -59,27 +59,27 @@ void main() {
       expect(s.shouldAttemptNow(now: t0.subtract(const Duration(hours: 2))), isTrue);
     });
 
-    test('no daily cap: 30 ads 7 minutes apart all show', () async {
+    test('no daily cap: 30 ads 5 minutes apart all show', () async {
       final AdPacingService s = AdPacingService.forTest();
       await s.recordAdShown(now: t0);
-      DateTime t = t0.add(const Duration(minutes: 7));
+      DateTime t = t0.add(const Duration(minutes: 5));
       for (int i = 0; i < 30; i++) {
         expect(await s.registerAction(now: t), isTrue, reason: 'ad $i');
         await s.recordAdShown(now: t);
-        t = t.add(const Duration(minutes: 7));
+        t = t.add(const Duration(minutes: 5));
       }
     });
   });
 
-  group('fresh install waits 7 minutes from first launch', () {
-    test('first launch time is saved and no ad before 7 minutes', () async {
+  group('fresh install waits 5 minutes from first launch', () {
+    test('first launch time is saved and no ad before 5 minutes', () async {
       final AdPacingService s = AdPacingService.forTest();
       await s.initialize(now: t0);
       expect(s.firstLaunchAt, t0);
       expect(await s.registerAction(now: at(0, 1)), isFalse);
       expect(s.adPending, isTrue, reason: 'pending, waiting for the gap');
-      expect(await s.registerAction(now: at(6, 59)), isFalse);
-      expect(await s.registerAction(now: at(7)), isTrue);
+      expect(await s.registerAction(now: at(4, 59)), isFalse);
+      expect(await s.registerAction(now: at(5)), isTrue);
     });
 
     test('a restart inside the window keeps the saved first launch', () async {
@@ -88,24 +88,24 @@ void main() {
       final AdPacingService b = AdPacingService.forTest();
       await b.initialize(now: at(5));
       expect(b.firstLaunchAt, t0);
-      expect(b.canShowAd(now: at(6)), isFalse);
-      expect(b.canShowAd(now: at(7)), isTrue);
+      expect(b.canShowAd(now: at(4, 59)), isFalse);
+      expect(b.canShowAd(now: at(5)), isTrue);
     });
 
     test('once an ad was shown the gap counts from that ad, not the launch', () async {
       final AdPacingService s = AdPacingService.forTest();
       await s.initialize(now: t0);
       await s.recordAdShown(now: at(20));
-      expect(s.canShowAd(now: at(26)), isFalse);
-      expect(s.canShowAd(now: at(27)), isTrue);
+      expect(s.canShowAd(now: at(24)), isFalse);
+      expect(s.canShowAd(now: at(25)), isTrue);
     });
 
     test('an install that already showed ads keeps its last-ad time', () async {
       SharedPreferences.setMockInitialValues(<String, Object>{'ad_pacing.last_ad_shown': t0.toIso8601String()});
       final AdPacingService s = AdPacingService.forTest();
       await s.initialize(now: at(3));
-      expect(s.canShowAd(now: at(6)), isFalse);
-      expect(s.canShowAd(now: at(7)), isTrue);
+      expect(s.canShowAd(now: at(4, 59)), isFalse);
+      expect(s.canShowAd(now: at(5)), isTrue);
     });
   });
 
@@ -144,7 +144,7 @@ void main() {
       await b.initialize();
       expect(b.adPending, isTrue);
       expect(b.shouldAttemptNow(now: at(2, 30)), isFalse);
-      expect(b.shouldAttemptNow(now: at(7)), isTrue);
+      expect(b.shouldAttemptNow(now: at(5)), isTrue);
     });
   });
 }

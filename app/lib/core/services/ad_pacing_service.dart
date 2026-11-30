@@ -25,7 +25,7 @@ class AdPacingService {
   static const int actionsPerAd = 1;
 
   /// Shortest time allowed between two full-screen ads.
-  static const Duration minGap = Duration(minutes: 7);
+  static const Duration minGap = Duration(minutes: 5);
 
   /// Shortest wait before trying again after an attempt showed nothing.
   static const Duration retryAfterFailure = Duration(seconds: 60);
