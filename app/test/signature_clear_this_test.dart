@@ -31,11 +31,9 @@ void main() {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
-        body: ScaffoldMessenger(
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            child: SignatureOverlayControls(controller: c, pageIndex: 0, pageCount: 2),
-          ),
+        body: Align(
+          alignment: Alignment.bottomCenter,
+          child: SignatureOverlayControls(controller: c, pageIndex: 0, pageCount: 2),
         ),
       ),
     ));
