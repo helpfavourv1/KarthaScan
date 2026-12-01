@@ -43,6 +43,7 @@ class SignatureEditorBar extends StatelessWidget {
       textPrimary: textPrimary,
       isDark: isDark,
       onAddInk: onAddInk,
+      pageIndex: pageIndex,
     );
   }
 }

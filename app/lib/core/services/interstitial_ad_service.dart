@@ -8,6 +8,7 @@ import 'ad_consent_service.dart';
 import 'ad_pacing_service.dart';
 import 'ad_touch_counter.dart';
 import 'modal_moment_gate.dart';
+import 'debug_log_service.dart';
 import 'reward_service.dart';
 
 class InterstitialAdService {
@@ -94,12 +95,17 @@ class InterstitialAdService {
     return true;
   }
 
+  void _log(String m) => DebugLogService().log('ads', m);
+
   void _scheduleShow() {
     _showTimer?.cancel();
     _showTimer = Timer(calmFor, () {
       _showTimer = null;
       // Not calm: the ad stays pending and the next finished touch tries again.
-      if (!_isCalm()) return;
+      if (!_isCalm()) {
+        _log('ad waiting: not calm (touch/keyboard/progress)');
+        return;
+      }
       unawaited(_tryShow().catchError((_) {}));
     });
   }
@@ -110,9 +116,13 @@ class InterstitialAdService {
     // Ad bookkeeping must never be able to break the action it follows.
     try {
       // While a reward is running nothing counts and no ad shows.
-      if (RewardService.instance.isActive()) return;
+      if (RewardService.instance.isActive()) {
+        _log('action not counted: reward running');
+        return;
+      }
       if (await _adsRemovedFast()) return;
       final bool attempt = await AdPacingService.instance.registerAction();
+      _log(attempt ? 'action counted, ad due' : 'action counted, not due yet');
       if (!attempt) return;
       _scheduleShow();
     } catch (_) {}
@@ -122,21 +132,25 @@ class InterstitialAdService {
     if (!AdConsentService.instance.adsReady.value) {
       _ad?.dispose();
       _ad = null;
+      _log('ad skipped: consent not ready');
       await AdPacingService.instance.recordFailedAttempt();
       return;
     }
     if (_ad == null) {
       await _load();
       if (_ad == null) {
+        _log('ad skipped: none loaded');
         await AdPacingService.instance.recordFailedAttempt();
         return;
       }
     }
     // Not in the same moment as the review dialog.
     if (!ModalMomentGate.instance.tryAcquire()) {
+      _log('ad skipped: another dialog is open');
       await AdPacingService.instance.recordFailedAttempt();
       return;
     }
+    _log('ad fired');
     _ad!.show();
     unawaited(RewardService.instance.noteInterstitialShown());
     await AdPacingService.instance.recordAdShown();

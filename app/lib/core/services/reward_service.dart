@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show ValueNotifier, visibleForTesting;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'debug_log_service.dart';
+
 /// "Watch 2 videos, get 1 hour ad-free" bookkeeping.
 ///
 /// Holds only state and rules, so it can be tested on a fake clock. The ad
@@ -39,6 +41,11 @@ class RewardService {
   static const String _hiddenUntilCountKey = 'reward.hidden_until_count';
   static const String _promptedAtKey = 'reward.prompted_at_count';
   static const String _chipHiddenUntilKey = 'reward.chip_hidden_until_count';
+  static const String _schemaKey = 'reward.schema';
+
+  /// Bump when a saved value changes meaning, and add a step to [migrate].
+  /// 2 = hiding windows are at most [dismissHideInterstitials] interstitials long.
+  static const int schemaVersion = 2;
 
   DateTime? endsAt;
   int _progress = 0;
@@ -77,8 +84,30 @@ class RewardService {
     _hiddenUntilCount = prefs.getInt(_hiddenUntilCountKey) ?? 0;
     _promptedAtCount = prefs.getInt(_promptedAtKey) ?? 0;
     _chipHiddenUntilCount = prefs.getInt(_chipHiddenUntilKey) ?? 0;
+    final int saved = prefs.getInt(_schemaKey) ?? 1;
+    if (saved < schemaVersion) {
+      migrate(saved);
+      await _save();
+    }
     _refreshActive(now ?? DateTime.now());
   }
+
+  /// Brings values saved by an older build up to the current rules.
+  /// One step per version, so a phone that skipped builds still ends up right.
+  @visibleForTesting
+  void migrate(int from) {
+    if (from < 2) {
+      // Older builds hid the card/chip for 4+ interstitials. Cap to today's rule.
+      final int maxUntil = interstitialCount + dismissHideInterstitials;
+      if (_hiddenUntilCount > maxUntil) _hiddenUntilCount = maxUntil;
+      if (_chipHiddenUntilCount > maxUntil) _chipHiddenUntilCount = maxUntil;
+    }
+  }
+
+  @visibleForTesting
+  int get hiddenUntilCountForTest => _hiddenUntilCount;
+  @visibleForTesting
+  int get chipHiddenUntilCountForTest => _chipHiddenUntilCount;
 
   Future<void> _save() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -90,6 +119,7 @@ class RewardService {
     await prefs.setInt(_hiddenUntilCountKey, _hiddenUntilCount);
     await prefs.setInt(_promptedAtKey, _promptedAtCount);
     await prefs.setInt(_chipHiddenUntilKey, _chipHiddenUntilCount);
+    await prefs.setInt(_schemaKey, schemaVersion);
   }
 
   void _notify() => changes.value++;
@@ -163,6 +193,7 @@ class RewardService {
   /// card may appear from now on.
   Future<void> noteInterstitialShown() async {
     interstitialCount++;
+    DebugLogService().log('ads', 'interstitial counted, total $interstitialCount');
     await _save();
     _notify();
   }
@@ -203,6 +234,25 @@ class RewardService {
         _promptedAtCount != interstitialCount;
   }
 
+  /// Which condition blocks the chip right now, or 'ok'. For Debug Logs.
+  String promptBlocker({
+    DateTime? now,
+    required bool adsRemoved,
+    required bool adsAllowed,
+    required bool adLoaded,
+  }) {
+    final DateTime t = now ?? DateTime.now();
+    if (adsRemoved) return 'ads removed';
+    if (!adsAllowed) return 'ads not allowed (consent)';
+    if (!adLoaded) return 'rewarded video not loaded';
+    if (!interstitialSeen) return 'no interstitial seen yet';
+    if (isActive(t)) return 'reward running';
+    if (!_outsideHiddenWindow(t)) return 'card hidden until interstitial $_hiddenUntilCount (now $interstitialCount)';
+    if (interstitialCount < _chipHiddenUntilCount) return 'chip hidden until interstitial $_chipHiddenUntilCount (now $interstitialCount)';
+    if (_promptedAtCount == interstitialCount) return 'already shown for this interstitial';
+    return 'ok';
+  }
+
   /// The close button on the chip: it comes back after the next few interstitials.
   Future<void> dismissChip() async {
     _chipHiddenUntilCount = interstitialCount + chipDismissHideInterstitials;
@@ -215,5 +265,8 @@ class RewardService {
   }
 
   /// Called when an interstitial closes.
-  void interstitialClosed() => interstitialClosedTick.value++;
+  void interstitialClosed() {
+    DebugLogService().log('ads', 'interstitial closed');
+    interstitialClosedTick.value++;
+  }
 }

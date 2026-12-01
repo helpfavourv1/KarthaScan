@@ -460,6 +460,7 @@ class _ExportScreenState extends State<ExportScreen> {
                                   surface: surface,
                                   textPrimary: textPrimary,
                                   isDark: isDark,
+                                  pageIndex: _previewPage,
                                   onAddInk: () async {
                                     final inkId = await _inkController.addInk(context, _localStorage);
                                     if (inkId != null && mounted) {

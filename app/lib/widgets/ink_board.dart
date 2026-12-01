@@ -234,6 +234,74 @@ class InkController {
     _notify();
   }
 
+  /// Same drawing = same signer. Copies placed more than once on a page share the picture.
+  static String pictureKey(SignatureInk ink) {
+    final Uint8List b = ink.bytes;
+    int h = b.length;
+    final int step = b.length > 256 ? b.length ~/ 256 : 1;
+    for (int i = 0; i < b.length; i += step) {
+      h = (h * 31 + b[i]) & 0x3fffffff;
+    }
+    return '${b.length}:$h';
+  }
+
+  /// One entry per picture (copies are not listed as extra signers).
+  List<SignatureInk> signerGroups() {
+    final Map<String, SignatureInk> first = <String, SignatureInk>{};
+    for (final SignatureInk ink in inks.values) {
+      first.putIfAbsent(pictureKey(ink), () => ink);
+    }
+    return first.values.toList();
+  }
+
+  List<SignatureInk> _members(String inkId) {
+    final SignatureInk? ink = inks[inkId];
+    if (ink == null) return <SignatureInk>[];
+    final String key = pictureKey(ink);
+    return inks.values.where((SignatureInk i) => pictureKey(i) == key).toList();
+  }
+
+  /// Picks a signer from the list. When one of its copies is on [pageIndex],
+  /// that placement is selected too, so the controls act on it straight away.
+  void selectSigner(String inkId, {int? pageIndex}) {
+    final List<SignatureInk> members = _members(inkId);
+    String chosen = inkId;
+    String? onPage;
+    if (pageIndex != null) {
+      for (final SignatureInk m in members) {
+        if (inkPlacements[m.id]?.containsKey(pageIndex) ?? false) {
+          onPage = m.id;
+          break;
+        }
+      }
+    }
+    if (onPage != null) chosen = onPage;
+    activeInkId = chosen;
+    editInkId = onPage;
+    _notify();
+  }
+
+  /// Deletes a signer and all its copies, on every page. One Undo puts all back.
+  VoidCallback removeSigner(String inkId) {
+    final List<VoidCallback> undo = <VoidCallback>[];
+    for (final SignatureInk m in _members(inkId)) {
+      undo.add(removeInk(m.id));
+    }
+    return () {
+      for (final VoidCallback u in undo.reversed) {
+        u();
+      }
+    };
+  }
+
+  int signerPlacementCount(String inkId) {
+    int n = 0;
+    for (final SignatureInk m in _members(inkId)) {
+      n += inkPlacements[m.id]?.length ?? 0;
+    }
+    return n;
+  }
+
   void setEditInk(String? inkId) {
     editInkId = inkId;
     _notify();
@@ -1196,12 +1264,16 @@ class InkCompactBar extends StatelessWidget {
     required this.textPrimary,
     required this.isDark,
     required this.onAddInk,
+    this.pageIndex,
   });
 
   final InkController controller;
   final Color accent, surface, textPrimary;
   final bool isDark;
   final VoidCallback onAddInk;
+
+  /// The page being viewed, so choosing a signer also selects its placement here.
+  final int? pageIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -1252,20 +1324,54 @@ class InkCompactBar extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: DropdownButton<String>(
-              isExpanded: true,
-              value: controller.activeInkId,
-              onChanged: controller.setActiveInk,
-              items: controller.inks.values
-                  .map((ink) => DropdownMenuItem(
-                      value: ink.id,
-                      child: Text(ink.label,
-                          style: const TextStyle(fontSize: 11),
-                          overflow: TextOverflow.ellipsis)))
-                  .toList(),
-              underline: const SizedBox.shrink(),
-              isDense: true,
-            ),
+            child: Builder(builder: (BuildContext context) {
+              final List<SignatureInk> groups = controller.signerGroups();
+              final SignatureInk? active = controller.activeInkId == null ? null : controller.inks[controller.activeInkId!];
+              final String? activeKey = active == null ? null : InkController.pictureKey(active);
+              SignatureInk? current;
+              for (final SignatureInk g in groups) {
+                if (InkController.pictureKey(g) == activeKey) current = g;
+              }
+              Widget thumb(SignatureInk ink, double h) => Container(
+                    height: h,
+                    constraints: const BoxConstraints(maxWidth: 96),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: Colors.black12, width: 0.5),
+                    ),
+                    child: Image.memory(ink.bytes, height: h, fit: BoxFit.contain, gaplessPlayback: true),
+                  );
+              return DropdownButton<String>(
+                key: const ValueKey<String>('signerPicker'),
+                isExpanded: true,
+                value: current?.id,
+                onChanged: (String? id) {
+                  if (id != null) controller.selectSigner(id, pageIndex: pageIndex);
+                },
+                selectedItemBuilder: (BuildContext context) => groups
+                    .map((SignatureInk g) => Align(alignment: AlignmentDirectional.centerStart, child: thumb(g, 26)))
+                    .toList(),
+                items: groups
+                    .map((SignatureInk g) => DropdownMenuItem<String>(
+                        value: g.id,
+                        child: Row(children: <Widget>[
+                          thumb(g, 32),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                                '${g.label.replaceAll(RegExp(r'\s*\+$'), '')} · ${controller.signerPlacementCount(g.id)}',
+                                style: const TextStyle(fontSize: 12),
+                                overflow: TextOverflow.ellipsis),
+                          ),
+                        ])))
+                    .toList(),
+                underline: const SizedBox.shrink(),
+                isDense: true,
+                itemHeight: 56,
+              );
+            }),
           ),
           Text(AppLocalizations.of(context).placementsCountLabel(controller.totalPlacements),
               style: TextStyle(
@@ -1292,7 +1398,7 @@ class InkCompactBar extends StatelessWidget {
                   key: const ValueKey<String>('deleteSavedSignature'),
                   borderRadius: BorderRadius.circular(12),
                   onTap: () {
-                    final VoidCallback restore = controller.removeInk(controller.activeInkId!);
+                    final VoidCallback restore = controller.removeSigner(controller.activeInkId!);
                     countAdAction();
                     showClearedMessage(context, 1, () async => restore(), kind: clearedKindLabel(AppLocalizations.of(context), 'signature'));
                   },

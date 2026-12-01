@@ -162,6 +162,7 @@ class _ScanPreviewCardState extends State<ScanPreviewCard> {
             surface: isDark ? AppColors.bgSecondaryDark : AppColors.bgSecondaryLight,
             textPrimary: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
             isDark: isDark,
+            pageIndex: _currentPage,
             onAddInk: () async {
               final inkId = await controller.addInk(context, _localStorage);
               if (inkId != null && mounted) {

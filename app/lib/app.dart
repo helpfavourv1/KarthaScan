@@ -62,7 +62,10 @@ class _KatharScanAppState extends State<KatharScanApp> with WidgetsBindingObserv
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     // Ask Google's consent SDK again, so a failed check is retried and a withdrawn consent is noticed.
-    if (state == AppLifecycleState.resumed) unawaited(AdConsentService.instance.recheck());
+    if (state == AppLifecycleState.resumed) {
+      unawaited(AdConsentService.instance.recheck());
+      RewardedAdService.instance.retryNow();
+    }
   }
 
   @override

@@ -6,6 +6,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'ad_consent_service.dart';
 import 'interstitial_ad_service.dart';
+import 'debug_log_service.dart';
 import 'reward_service.dart';
 
 /// Loads and shows the rewarded video behind "Watch 2 videos, get 1 hour ad-free".
@@ -25,6 +26,27 @@ class RewardedAdService {
 
   /// True while a rewarded ad is loaded and ready to play.
   final ValueNotifier<bool> loaded = ValueNotifier<bool>(false);
+
+  Timer? _retryTimer;
+  int _retries = 0;
+  static const int _maxRetries = 5;
+
+  /// After a failed load, try again with a growing pause (60 s, 2 min, ... up to 5 tries).
+  /// App resume starts a fresh round, see [retryNow].
+  void _scheduleRetry() {
+    if (_retries >= _maxRetries) return;
+    _retries++;
+    _retryTimer?.cancel();
+    _retryTimer = Timer(Duration(seconds: 60 * _retries), () => unawaited(preload()));
+  }
+
+  /// Call when the app comes back to the foreground.
+  void retryNow() {
+    if (_ad != null || _loading) return;
+    _retries = 0;
+    _retryTimer?.cancel();
+    unawaited(preload());
+  }
 
   String get _adUnitId => Platform.isAndroid ? _testAndroid : _testIOS;
 
@@ -53,6 +75,9 @@ class RewardedAdService {
         request: const AdRequest(),
         rewardedAdLoadCallback: RewardedAdLoadCallback(
           onAdLoaded: (RewardedAd ad) {
+            _retries = 0;
+            _retryTimer?.cancel();
+            DebugLogService().log('ads', 'rewarded video loaded');
             _ad = ad;
             _loading = false;
             loaded.value = true;
@@ -61,6 +86,8 @@ class RewardedAdService {
             _ad = null;
             _loading = false;
             loaded.value = false;
+            DebugLogService().log('ads', 'rewarded load failed (${e.code}): ${e.message}');
+            _scheduleRetry();
           },
         ),
       );

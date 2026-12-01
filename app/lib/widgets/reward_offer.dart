@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../core/providers/subscription_provider.dart';
 import '../core/services/ad_consent_service.dart';
 import '../core/services/ad_touch_counter.dart';
+import '../core/services/debug_log_service.dart';
 import '../core/services/reward_service.dart';
 import '../core/services/rewarded_ad_service.dart';
 import '../l10n/app_localizations.dart';
@@ -253,13 +254,16 @@ class RewardPromptListenerState extends State<RewardPromptListener> {
       if (!mounted) return;
       final SubscriptionProvider sub = Provider.of<SubscriptionProvider>(context, listen: false);
       final RewardService r = RewardService.instance;
-      if (!r.shouldShowPrompt(
+      final String why = r.promptBlocker(
         adsRemoved: sub.adsRemoved.value,
         adsAllowed: _adsAllowed(),
         adLoaded: RewardedAdService.instance.loaded.value,
-      )) {
+      );
+      if (why != 'ok') {
+        DebugLogService().log('ads', 'chip not shown: $why');
         return;
       }
+      DebugLogService().log('ads', 'chip shown');
       await r.markPromptShown();
       if (!mounted) return;
       _showChip();

@@ -129,4 +129,66 @@ void main() {
     expect(r2.interstitialSeen, isTrue);
     expect(r2.interstitialCount, 1);
   });
+
+  group('saved-data migration', () {
+    test('old long hiding windows are capped to the current rule', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'reward.interstitial_count': 3,
+        'reward.hidden_until_count': 7,
+        'reward.chip_hidden_until_count': 9,
+      });
+      final RewardService x = RewardService.forTest();
+      await x.initialize(now: t0);
+      expect(x.hiddenUntilCountForTest, 3 + RewardService.dismissHideInterstitials);
+      expect(x.chipHiddenUntilCountForTest, 3 + RewardService.dismissHideInterstitials);
+      final SharedPreferences p = await SharedPreferences.getInstance();
+      expect(p.getInt('reward.schema'), RewardService.schemaVersion);
+    });
+
+    test('values already within the rule are left alone', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'reward.interstitial_count': 3,
+        'reward.hidden_until_count': 4,
+        'reward.chip_hidden_until_count': 0,
+      });
+      final RewardService x = RewardService.forTest();
+      await x.initialize(now: t0);
+      expect(x.hiddenUntilCountForTest, 4);
+      expect(x.chipHiddenUntilCountForTest, 0);
+    });
+
+    test('current-version data is not touched again', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'reward.schema': RewardService.schemaVersion,
+        'reward.interstitial_count': 1,
+        'reward.hidden_until_count': 50,
+      });
+      final RewardService x = RewardService.forTest();
+      await x.initialize(now: t0);
+      expect(x.hiddenUntilCountForTest, 50);
+    });
+
+    test('the old stuck state now shows the chip after the capped window', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'reward.interstitial_count': 1,
+        'reward.hidden_until_count': 5,
+        'reward.chip_hidden_until_count': 5,
+      });
+      final RewardService x = RewardService.forTest();
+      await x.initialize(now: t0);
+      await x.noteInterstitialShown();
+      await x.noteInterstitialShown();
+      expect(x.shouldShowPrompt(now: t0, adsRemoved: false, adsAllowed: true, adLoaded: true), isTrue);
+    });
+  });
+
+  test('promptBlocker names the condition that blocks the chip', () async {
+    await setUpService();
+    expect(r.promptBlocker(now: t0, adsRemoved: false, adsAllowed: true, adLoaded: true), 'no interstitial seen yet');
+    await r.noteInterstitialShown();
+    expect(r.promptBlocker(now: t0, adsRemoved: false, adsAllowed: true, adLoaded: false), 'rewarded video not loaded');
+    expect(r.promptBlocker(now: t0, adsRemoved: false, adsAllowed: true, adLoaded: true), 'ok');
+    await r.dismissChip();
+    expect(r.promptBlocker(now: t0, adsRemoved: false, adsAllowed: true, adLoaded: true), startsWith('chip hidden'));
+  });
 }
