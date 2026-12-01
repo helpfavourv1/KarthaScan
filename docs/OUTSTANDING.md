@@ -324,3 +324,10 @@ Rewarded
 - Home card and chip: only if ads allowed and not removed, a rewarded ad loaded, an interstitial has been shown, and no hour is running. Chip shows 4 s after every interstitial closes, for 12 s. Card X hides card and chip for 2 more interstitials. Chip close hides the chip until 2 more interstitials. Chip Watch button is bold.
 - Open: phone check that tapping Watch/chip does not itself trigger an ad (relies on the reward buttons marking the touch exempt before the global counter sees it); two real videos in a row; native review of the reward wording (27 languages); real ad unit IDs (still Google test IDs).
 - Economics (benchmarks from Playwire/Playio, games not utility apps): break-even is roughly 15-25 active minutes inside the free hour; real numbers needed after launch (videos started vs hours granted, interstitials per active user, effect on ad-removal purchases).
+
+## Ads and signer picker follow-up (2026-12-01)
+- Reward/ad saved state now has a version number (`reward.schema`, 2). Old hiding windows longer than 2 interstitials are capped at startup. Add a step to `RewardService.migrate` whenever a saved value changes meaning.
+- Debug Logs (tag `ads`): action counted, ad fired/skipped with reason, interstitial closed, chip shown or the exact condition that blocked it, rewarded load success/failure.
+- Rewarded video load retries after 60 s, 2 min ... (5 tries) and on app resume.
+- Signer picker: thumbnail per signature, copies grouped as one entry with a placement count, choosing a signer selects its placement on the current page, delete removes the signer and all its copies (one Undo).
+- Not verified on a phone. Needs a check at 360/411 dp width with 3+ signers.
