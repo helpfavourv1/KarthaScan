@@ -9,7 +9,7 @@ import 'interstitial_ad_service.dart';
 import 'debug_log_service.dart';
 import 'reward_service.dart';
 
-/// Loads and shows the rewarded video behind "Watch 2 videos, get 1 hour ad-free".
+/// Loads and shows the rewarded video behind "Watch 2 videos, get half an hour ad-free".
 /// The person always chooses to watch; the reward is granted only when Google
 /// reports the video was earned.
 class RewardedAdService {
@@ -29,15 +29,17 @@ class RewardedAdService {
 
   Timer? _retryTimer;
   int _retries = 0;
-  static const int _maxRetries = 5;
+  static const int _maxRetries = 10;
+  static const Duration retryEvery = Duration(seconds: 30);
 
-  /// After a failed load, try again with a growing pause (60 s, 2 min, ... up to 5 tries).
+  /// After a failed load, try again every 30 seconds, up to 10 tries.
   /// App resume starts a fresh round, see [retryNow].
   void _scheduleRetry() {
     if (_retries >= _maxRetries) return;
     _retries++;
+    DebugLogService().log('ads', 'rewarded retry $_retries of $_maxRetries in 30 s');
     _retryTimer?.cancel();
-    _retryTimer = Timer(Duration(seconds: 60 * _retries), () => unawaited(preload()));
+    _retryTimer = Timer(retryEvery, () => unawaited(preload()));
   }
 
   /// Call when the app comes back to the foreground.

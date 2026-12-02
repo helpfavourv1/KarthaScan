@@ -25,10 +25,10 @@ class AdPacingService {
   static const int actionsPerAd = 1;
 
   /// Shortest time allowed between two full-screen ads.
-  static const Duration minGap = Duration(minutes: 5);
+  static const Duration minGap = Duration(minutes: 3);
 
   /// Shortest wait before trying again after an attempt showed nothing.
-  static const Duration retryAfterFailure = Duration(seconds: 60);
+  static const Duration retryAfterFailure = Duration(seconds: 30);
 
   static const String _countKey = 'ad_pacing.action_count';
   static const String _pendingKey = 'ad_pacing.pending';

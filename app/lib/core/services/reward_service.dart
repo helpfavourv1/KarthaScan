@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'debug_log_service.dart';
 
-/// "Watch 2 videos, get 1 hour ad-free" bookkeeping.
+/// "Watch 2 videos, get half an hour ad-free" bookkeeping.
 ///
 /// Holds only state and rules, so it can be tested on a fake clock. The ad
 /// itself is [RewardedAdService]; the screens are in widgets/reward_offer.dart.
@@ -17,21 +17,21 @@ import 'debug_log_service.dart';
 ///   [eligible]: no ad removal, no active reward, ads allowed, a rewarded ad
 ///   loaded and an interstitial has been shown before.
 ///   While a reward runs (and so until it expires) neither shows.
-/// - Dismissing the card with its X hides the card and the chip until
-///   [dismissHideInterstitials] more interstitials have been shown.
-/// - The chip shows after every interstitial. Closing the chip with its own
-///   button makes it come back after [chipDismissHideInterstitials] more.
+/// - Dismissing the card with its X hides the card only, until
+///   [dismissHideInterstitials] more interstitial has been shown.
+/// - The chip shows after every interstitial, whatever happened to the card.
+///   Closing the chip hides nothing more ([chipDismissHideInterstitials] is 0).
 class RewardService {
   RewardService._();
   @visibleForTesting
   RewardService.forTest();
   static final RewardService instance = RewardService._();
 
-  static const Duration rewardLength = Duration(hours: 1);
+  static const Duration rewardLength = Duration(minutes: 30);
   static const int videosPerReward = 2;
-  static const Duration progressHold = Duration(minutes: 30);
-  static const int dismissHideInterstitials = 2;
-  static const int chipDismissHideInterstitials = 2;
+  static const Duration progressHold = Duration(minutes: 15);
+  static const int dismissHideInterstitials = 1;
+  static const int chipDismissHideInterstitials = 0;
 
   static const String _endsKey = 'reward.ends_at';
   static const String _progressKey = 'reward.videos_watched';
@@ -44,8 +44,10 @@ class RewardService {
   static const String _schemaKey = 'reward.schema';
 
   /// Bump when a saved value changes meaning, and add a step to [migrate].
-  /// 2 = hiding windows are at most [dismissHideInterstitials] interstitials long.
-  static const int schemaVersion = 2;
+  /// 2 = hiding windows are at most 2 interstitials long.
+  /// 3 = half-hour reward, 15-minute first-video hold, card window of 1 and a
+  ///     chip that is never hidden by the card or by its own close button.
+  static const int schemaVersion = 3;
 
   DateTime? endsAt;
   int _progress = 0;
@@ -86,7 +88,7 @@ class RewardService {
     _chipHiddenUntilCount = prefs.getInt(_chipHiddenUntilKey) ?? 0;
     final int saved = prefs.getInt(_schemaKey) ?? 1;
     if (saved < schemaVersion) {
-      migrate(saved);
+      migrate(saved, now: now ?? DateTime.now());
       await _save();
     }
     _refreshActive(now ?? DateTime.now());
@@ -95,12 +97,26 @@ class RewardService {
   /// Brings values saved by an older build up to the current rules.
   /// One step per version, so a phone that skipped builds still ends up right.
   @visibleForTesting
-  void migrate(int from) {
+  void migrate(int from, {required DateTime now}) {
     if (from < 2) {
-      // Older builds hid the card/chip for 4+ interstitials. Cap to today's rule.
-      final int maxUntil = interstitialCount + dismissHideInterstitials;
+      // Older builds hid the card/chip for 4+ interstitials.
+      final int maxUntil = interstitialCount + 2;
       if (_hiddenUntilCount > maxUntil) _hiddenUntilCount = maxUntil;
       if (_chipHiddenUntilCount > maxUntil) _chipHiddenUntilCount = maxUntil;
+    }
+    if (from < 3) {
+      // The card hides for 1 interstitial now, and the chip is never hidden.
+      final int maxCard = interstitialCount + dismissHideInterstitials;
+      if (_hiddenUntilCount > maxCard) _hiddenUntilCount = maxCard;
+      _chipHiddenUntilCount = 0;
+      // A reward earned as 1 hour can't outlast the new half hour.
+      final DateTime cap = now.add(rewardLength);
+      if (endsAt != null && endsAt!.isAfter(cap)) endsAt = cap;
+      // A saved first video older than the new hold is dropped.
+      if (_progressAt != null && now.difference(_progressAt!) >= progressHold) {
+        _progress = 0;
+        _progressAt = null;
+      }
     }
   }
 
@@ -229,7 +245,6 @@ class RewardService {
   }) {
     final DateTime t = now ?? DateTime.now();
     return eligible(now: t, adsRemoved: adsRemoved, adsAllowed: adsAllowed, adLoaded: adLoaded) &&
-        _outsideHiddenWindow(t) &&
         interstitialCount >= _chipHiddenUntilCount &&
         _promptedAtCount != interstitialCount;
   }
@@ -247,7 +262,6 @@ class RewardService {
     if (!adLoaded) return 'rewarded video not loaded';
     if (!interstitialSeen) return 'no interstitial seen yet';
     if (isActive(t)) return 'reward running';
-    if (!_outsideHiddenWindow(t)) return 'card hidden until interstitial $_hiddenUntilCount (now $interstitialCount)';
     if (interstitialCount < _chipHiddenUntilCount) return 'chip hidden until interstitial $_chipHiddenUntilCount (now $interstitialCount)';
     if (_promptedAtCount == interstitialCount) return 'already shown for this interstitial';
     return 'ok';
@@ -255,6 +269,7 @@ class RewardService {
 
   /// The close button on the chip: it comes back after the next few interstitials.
   Future<void> dismissChip() async {
+    if (chipDismissHideInterstitials <= 0) return;
     _chipHiddenUntilCount = interstitialCount + chipDismissHideInterstitials;
     await _save();
   }

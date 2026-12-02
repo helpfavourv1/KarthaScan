@@ -29,7 +29,7 @@ void main() {
     expect(r.shouldShowCard(now: t0, adsRemoved: false, adsAllowed: true, adLoaded: false), isFalse);
   });
 
-  test('one video starts nothing; the second starts 1 hour; card is away until it ends', () async {
+  test('one video starts nothing; the second starts half an hour; card is away until it ends', () async {
     await setUpService();
     await r.noteInterstitialShown();
     expect(await r.grant(now: t0), isFalse);
@@ -39,33 +39,33 @@ void main() {
     final t1 = t0.add(const Duration(minutes: 2));
     expect(await r.grant(now: t1), isTrue);
     expect(r.videosWatched(t1), 0);
-    expect(r.isActive(t1.add(const Duration(minutes: 59))), isTrue);
-    expect(r.isActive(t1.add(const Duration(hours: 1))), isFalse);
-    expect(card(t1.add(const Duration(minutes: 30))), isFalse);
-    expect(card(t1.add(const Duration(hours: 1, minutes: 1))), isTrue);
+    expect(r.isActive(t1.add(const Duration(minutes: 29))), isTrue);
+    expect(r.isActive(t1.add(const Duration(minutes: 30))), isFalse);
+    expect(card(t1.add(const Duration(minutes: 15))), isFalse);
+    expect(card(t1.add(const Duration(minutes: 31))), isTrue);
   });
 
-  test('a first video is forgotten after 30 minutes', () async {
+  test('a first video is forgotten after 15 minutes', () async {
     await setUpService();
     await r.grant(now: t0);
-    expect(r.videosWatched(t0.add(const Duration(minutes: 29))), 1);
-    expect(r.videosWatched(t0.add(const Duration(minutes: 30))), 0);
-    expect(await r.grant(now: t0.add(const Duration(minutes: 31))), isFalse, reason: 'counts as a new first video');
-    expect(r.isActive(t0.add(const Duration(minutes: 32))), isFalse);
+    expect(r.videosWatched(t0.add(const Duration(minutes: 14))), 1);
+    expect(r.videosWatched(t0.add(const Duration(minutes: 15))), 0);
+    expect(await r.grant(now: t0.add(const Duration(minutes: 16))), isFalse, reason: 'counts as a new first video');
+    expect(r.isActive(t0.add(const Duration(minutes: 17))), isFalse);
   });
 
-  test('nothing more can be earned while the hour runs, and there is no daily limit', () async {
+  test('nothing more can be earned while the half hour runs, and there is no daily limit', () async {
     await setUpService();
     await r.grant(now: t0);
     await r.grant(now: t0);
     expect(await r.grant(now: t0.add(const Duration(minutes: 10))), isFalse);
     expect(r.videosWatched(t0.add(const Duration(minutes: 10))), 0);
-    // Back-to-back hours all day: each needs 2 videos and each is allowed.
+    // Back-to-back half hours all day: each needs 2 videos and each is allowed.
     var t = t0;
     for (var i = 0; i < 12; i++) {
-      t = t.add(const Duration(hours: 1, minutes: 1));
+      t = t.add(const Duration(minutes: 31));
       await r.grant(now: t);
-      expect(await r.grant(now: t.add(const Duration(seconds: 30))), isTrue, reason: 'hour $i');
+      expect(await r.grant(now: t.add(const Duration(seconds: 30))), isTrue, reason: 'half hour $i');
     }
   });
 
@@ -80,30 +80,27 @@ void main() {
     expect(p(), isTrue, reason: '2nd');
   });
 
-  test('closing the chip brings it back after 2 more interstitials, card stays', () async {
+  test('closing the chip hides nothing: it shows after the next interstitial too', () async {
     await setUpService();
     bool p() => r.shouldShowPrompt(now: t0, adsRemoved: false, adsAllowed: true, adLoaded: true);
     await r.noteInterstitialShown();
     await r.markPromptShown();
     await r.dismissChip();
     await r.noteInterstitialShown();
-    expect(p(), isFalse, reason: '1 more');
+    expect(p(), isTrue);
     expect(card(t0), isTrue, reason: 'the card is not hidden by the chip close');
-    await r.noteInterstitialShown();
-    expect(p(), isTrue, reason: '2 more');
   });
 
-  test('card X hides card and chip until 2 more interstitials', () async {
+  test('card X hides the card for 1 interstitial and never hides the chip', () async {
     await setUpService();
     await r.noteInterstitialShown();
     await r.dismissCard(now: t0);
     bool p() => r.shouldShowPrompt(now: t0, adsRemoved: false, adsAllowed: true, adLoaded: true);
     expect(card(t0), isFalse);
-    expect(p(), isFalse);
+    expect(p(), isTrue, reason: 'the chip does not depend on the card');
+    await r.markPromptShown();
     await r.noteInterstitialShown();
-    expect(card(t0), isFalse);
-    await r.noteInterstitialShown();
-    expect(card(t0), isTrue);
+    expect(card(t0), isTrue, reason: 'card back after 1 more interstitial');
     expect(p(), isTrue);
   });
 
@@ -131,52 +128,81 @@ void main() {
   });
 
   group('saved-data migration', () {
-    test('old long hiding windows are capped to the current rule', () async {
-      SharedPreferences.setMockInitialValues(<String, Object>{
+    Future<RewardService> load(Map<String, Object> v) async {
+      SharedPreferences.setMockInitialValues(v);
+      final RewardService x = RewardService.forTest();
+      await x.initialize(now: t0);
+      return x;
+    }
+
+    test('version 1 data: card window capped to 1, chip window cleared', () async {
+      final RewardService x = await load(<String, Object>{
         'reward.interstitial_count': 3,
         'reward.hidden_until_count': 7,
         'reward.chip_hidden_until_count': 9,
       });
-      final RewardService x = RewardService.forTest();
-      await x.initialize(now: t0);
       expect(x.hiddenUntilCountForTest, 3 + RewardService.dismissHideInterstitials);
-      expect(x.chipHiddenUntilCountForTest, 3 + RewardService.dismissHideInterstitials);
-      final SharedPreferences p = await SharedPreferences.getInstance();
-      expect(p.getInt('reward.schema'), RewardService.schemaVersion);
+      expect(x.chipHiddenUntilCountForTest, 0);
+      expect((await SharedPreferences.getInstance()).getInt('reward.schema'), RewardService.schemaVersion);
     });
 
-    test('values already within the rule are left alone', () async {
-      SharedPreferences.setMockInitialValues(<String, Object>{
+    test('version 2 data gets the version 3 step only', () async {
+      final RewardService x = await load(<String, Object>{
+        'reward.schema': 2,
         'reward.interstitial_count': 3,
-        'reward.hidden_until_count': 4,
-        'reward.chip_hidden_until_count': 0,
+        'reward.hidden_until_count': 5,
+        'reward.chip_hidden_until_count': 5,
       });
-      final RewardService x = RewardService.forTest();
-      await x.initialize(now: t0);
       expect(x.hiddenUntilCountForTest, 4);
       expect(x.chipHiddenUntilCountForTest, 0);
     });
 
+    test('a running 1-hour reward is cut to the new half hour', () async {
+      final RewardService x = await load(<String, Object>{
+        'reward.schema': 2,
+        'reward.ends_at': t0.add(const Duration(minutes: 55)).toIso8601String(),
+      });
+      expect(x.endsAt, t0.add(RewardService.rewardLength));
+      expect(x.isActive(t0.add(const Duration(minutes: 29))), isTrue);
+      expect(x.isActive(t0.add(const Duration(minutes: 31))), isFalse);
+    });
+
+    test('a reward already shorter than the cap is left alone', () async {
+      final DateTime end = t0.add(const Duration(minutes: 10));
+      final RewardService x = await load(<String, Object>{'reward.schema': 2, 'reward.ends_at': end.toIso8601String()});
+      expect(x.endsAt, end);
+    });
+
+    test('a saved first video older than 15 minutes is dropped', () async {
+      final RewardService x = await load(<String, Object>{
+        'reward.schema': 2,
+        'reward.videos_watched': 1,
+        'reward.videos_watched_at': t0.subtract(const Duration(minutes: 20)).toIso8601String(),
+      });
+      expect(x.videosWatched(t0), 0);
+      final RewardService y = await load(<String, Object>{
+        'reward.schema': 2,
+        'reward.videos_watched': 1,
+        'reward.videos_watched_at': t0.subtract(const Duration(minutes: 5)).toIso8601String(),
+      });
+      expect(y.videosWatched(t0), 1);
+    });
+
     test('current-version data is not touched again', () async {
-      SharedPreferences.setMockInitialValues(<String, Object>{
+      final RewardService x = await load(<String, Object>{
         'reward.schema': RewardService.schemaVersion,
         'reward.interstitial_count': 1,
         'reward.hidden_until_count': 50,
       });
-      final RewardService x = RewardService.forTest();
-      await x.initialize(now: t0);
       expect(x.hiddenUntilCountForTest, 50);
     });
 
-    test('the old stuck state now shows the chip after the capped window', () async {
-      SharedPreferences.setMockInitialValues(<String, Object>{
+    test('the old stuck state shows the chip again straight after a new interstitial', () async {
+      final RewardService x = await load(<String, Object>{
         'reward.interstitial_count': 1,
         'reward.hidden_until_count': 5,
         'reward.chip_hidden_until_count': 5,
       });
-      final RewardService x = RewardService.forTest();
-      await x.initialize(now: t0);
-      await x.noteInterstitialShown();
       await x.noteInterstitialShown();
       expect(x.shouldShowPrompt(now: t0, adsRemoved: false, adsAllowed: true, adLoaded: true), isTrue);
     });
@@ -188,7 +214,7 @@ void main() {
     await r.noteInterstitialShown();
     expect(r.promptBlocker(now: t0, adsRemoved: false, adsAllowed: true, adLoaded: false), 'rewarded video not loaded');
     expect(r.promptBlocker(now: t0, adsRemoved: false, adsAllowed: true, adLoaded: true), 'ok');
-    await r.dismissChip();
-    expect(r.promptBlocker(now: t0, adsRemoved: false, adsAllowed: true, adLoaded: true), startsWith('chip hidden'));
+    await r.markPromptShown();
+    expect(r.promptBlocker(now: t0, adsRemoved: false, adsAllowed: true, adLoaded: true), 'already shown for this interstitial');
   });
 }
