@@ -331,3 +331,11 @@ Rewarded
 - Rewarded video load retries after 60 s, 2 min ... (5 tries) and on app resume.
 - Signer picker: thumbnail per signature, copies grouped as one entry with a placement count, choosing a signer selects its placement on the current page, delete removes the signer and all its copies (one Undo).
 - Not verified on a phone. Needs a check at 360/411 dp width with 3+ signers.
+
+## Ads: rules as of 2026-12-02 (supersedes the 2026-11-30 section above)
+- Interstitial: 1 counted action, 3-minute gap, fresh install waits 3 minutes, retry after a failed attempt 30 s, no daily cap.
+- Rewarded: 2 finished videos = half an hour ad-free, counting down; first video remembered 15 minutes; nothing more earned while it runs.
+- Card X hides the card only, until 1 more interstitial. The chip shows after every interstitial (4 s after close, 12 s) and nothing hides it, not the card X and not its own close button.
+- Rewarded video load: retry every 30 s, up to 10 tries, and on app resume.
+- Saved state schema 3: caps card window to 1, clears the chip window, cuts a running 1-hour reward to half an hour, drops a first video older than 15 minutes.
+- "1 hour" wording replaced with half an hour in all 28 locale files (rewardCardTitle, rewardWatchButton, rewardSheetBody, rewardPrompt). Needs native-speaker review.
