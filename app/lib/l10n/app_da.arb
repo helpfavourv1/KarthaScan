@@ -775,5 +775,10 @@
   "rewardPrompt": "Træt af reklamer? Se 2 videoer og få en halv time uden reklamer",
   "rewardNotReady": "Ingen reklame er klar lige nu. Prøv igen om lidt.",
   "allToolsLabel": "Alle værktøjer",
-  "rewardProgress": "{done} af {total} videoer set"
+  "rewardProgress": "{done} af {total} videoer set",
+  "rewardAdFreeUntil": "Reklamefri til {when}",
+  "rewardExtendPrompt": "Forlæng og forbliv reklamefri længere",
+  "rewardWatchMore": "Se flere",
+  "rewardHourDone": "Det var alt for denne time. Flere videoer er tilgængelige kl. {when}",
+  "rewardAtMax": "Du er reklamefri til i morgen {when}. Det er det mest, du kan tilføje"
 }

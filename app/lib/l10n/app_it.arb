@@ -775,5 +775,10 @@
   "rewardPrompt": "Stufo delle pubblicità? Guarda 2 video, mezz'ora senza pubblicità",
   "rewardNotReady": "Nessun annuncio pronto al momento. Riprova tra poco.",
   "allToolsLabel": "Tutti gli strumenti",
-  "rewardProgress": "{done} video su {total} guardati"
+  "rewardProgress": "{done} video su {total} guardati",
+  "rewardAdFreeUntil": "Senza pubblicità fino alle {when}",
+  "rewardExtendPrompt": "Estendi e resta senza pubblicità più a lungo",
+  "rewardWatchMore": "Guarda altri",
+  "rewardHourDone": "Per quest'ora è tutto. Altri video saranno disponibili alle {when}",
+  "rewardAtMax": "Sei senza pubblicità fino a domani alle {when}. È il massimo che puoi aggiungere"
 }

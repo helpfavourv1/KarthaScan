@@ -682,5 +682,10 @@
   "rewardPrompt": "Bosan iklan? Tonton 2 video, bebas iklan setengah jam",
   "rewardNotReady": "Belum ada iklan yang siap. Coba lagi sebentar lagi.",
   "allToolsLabel": "Semua alat",
-  "rewardProgress": "{done} dari {total} video ditonton"
+  "rewardProgress": "{done} dari {total} video ditonton",
+  "rewardAdFreeUntil": "Bebas iklan hingga {when}",
+  "rewardExtendPrompt": "Perpanjang dan tetap bebas iklan lebih lama",
+  "rewardWatchMore": "Tonton lagi",
+  "rewardHourDone": "Cukup untuk jam ini. Video lainnya tersedia pukul {when}",
+  "rewardAtMax": "Anda bebas iklan hingga besok {when}. Itu batas maksimum yang bisa ditambahkan"
 }

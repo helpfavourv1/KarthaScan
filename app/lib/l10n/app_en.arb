@@ -1108,5 +1108,34 @@
         "type": "int"
       }
     }
+  },
+  "rewardAdFreeUntil": "Ad-free until {when}",
+  "rewardExtendPrompt": "Extend and stay ad-free longer",
+  "rewardWatchMore": "Watch more",
+  "rewardHourDone": "That's all for this hour. More videos are available at {when}",
+  "rewardAtMax": "You're ad-free until tomorrow {when}. That's the most you can add",
+  "@rewardAdFreeUntil": {
+    "description": "Clock time like 4:42 pm",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "@rewardHourDone": {
+    "description": "Clock time like 4:42 pm",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "@rewardAtMax": {
+    "description": "Clock time like 4:42 pm",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
   }
 }

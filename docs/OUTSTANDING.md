@@ -339,3 +339,12 @@ Rewarded
 - Rewarded video load: retry every 30 s, up to 10 tries, and on app resume.
 - Saved state schema 3: caps card window to 1, clears the chip window, cuts a running 1-hour reward to half an hour, drops a first video older than 15 minutes.
 - "1 hour" wording replaced with half an hour in all 28 locale files (rewardCardTitle, rewardWatchButton, rewardSheetBody, rewardPrompt). Needs native-speaker review.
+
+
+## Ad-free extension (2026-12-03)
+- While a reward runs, each finished video adds 15 minutes (never shown in text). Up to 4 per rolling hour; total ad-free time ahead capped at 24 hours (the last video adds only what fits).
+- Chip every 7 minutes while ad-free (foreground, nothing blocking, video loaded): "Ad-free until <time> / Extend and stay ad-free longer [Watch]". Closing it hides nothing; it returns at the next 7-minute mark.
+- After a video: sheet shows the new time, button "Watch more"; at 4 in the hour: "That's all for this hour. More videos are available at <time>"; at the cap: "You're ad-free until tomorrow <time>. That's the most you can add".
+- Home card and Settings tile use the same two lines while ad-free.
+- 5 new strings x 27 languages need native review: rewardAdFreeUntil, rewardExtendPrompt, rewardWatchMore, rewardHourDone, rewardAtMax. pt_PT inherits from pt.
+- Not verified on a phone. Test IDs only.

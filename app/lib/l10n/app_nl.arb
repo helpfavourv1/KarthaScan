@@ -775,5 +775,10 @@
   "rewardPrompt": "Genoeg van advertenties? Bekijk 2 video's, een half uur reclamevrij",
   "rewardNotReady": "Er is nu geen advertentie klaar. Probeer het zo opnieuw.",
   "allToolsLabel": "Alle hulpmiddelen",
-  "rewardProgress": "{done} van {total} video's bekeken"
+  "rewardProgress": "{done} van {total} video's bekeken",
+  "rewardAdFreeUntil": "Reclamevrij tot {when}",
+  "rewardExtendPrompt": "Verleng en blijf langer reclamevrij",
+  "rewardWatchMore": "Meer kijken",
+  "rewardHourDone": "Dat was het voor dit uur. Om {when} zijn er weer video's beschikbaar",
+  "rewardAtMax": "Je bent reclamevrij tot morgen {when}. Meer kun je niet toevoegen"
 }

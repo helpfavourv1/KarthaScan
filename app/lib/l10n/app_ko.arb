@@ -682,5 +682,10 @@
   "rewardPrompt": "광고가 지겨우신가요? 영상 2개 시청하고 30분 광고 없이",
   "rewardNotReady": "지금은 준비된 광고가 없습니다. 잠시 후 다시 시도해 주세요.",
   "allToolsLabel": "모든 도구",
-  "rewardProgress": "영상 {total}개 중 {done}개 시청"
+  "rewardProgress": "영상 {total}개 중 {done}개 시청",
+  "rewardAdFreeUntil": "{when}까지 광고 없음",
+  "rewardExtendPrompt": "연장해서 광고 없이 더 오래 사용하세요",
+  "rewardWatchMore": "더 보기",
+  "rewardHourDone": "이번 한 시간은 여기까지입니다. {when}에 더 많은 동영상을 볼 수 있습니다",
+  "rewardAtMax": "내일 {when}까지 광고가 없습니다. 더 추가할 수 있는 최대치입니다"
 }

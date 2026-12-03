@@ -682,5 +682,10 @@
   "rewardPrompt": "Genug von Werbung? 2 Videos ansehen, eine halbe Stunde werbefrei",
   "rewardNotReady": "Gerade ist keine Werbung bereit. Versuchen Sie es gleich noch einmal.",
   "allToolsLabel": "Alle Werkzeuge",
-  "rewardProgress": "{done} von {total} Videos angesehen"
+  "rewardProgress": "{done} von {total} Videos angesehen",
+  "rewardAdFreeUntil": "Werbefrei bis {when}",
+  "rewardExtendPrompt": "Verlängern und länger werbefrei bleiben",
+  "rewardWatchMore": "Mehr ansehen",
+  "rewardHourDone": "Das war alles für diese Stunde. Weitere Videos gibt es ab {when}",
+  "rewardAtMax": "Du bist werbefrei bis morgen {when}. Mehr kannst du nicht hinzufügen"
 }

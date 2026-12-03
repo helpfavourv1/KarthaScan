@@ -682,5 +682,10 @@
   "rewardPrompt": "厌倦广告？观看2个视频，免广告半小时",
   "rewardNotReady": "目前没有可播放的广告，请稍后再试。",
   "allToolsLabel": "全部工具",
-  "rewardProgress": "已观看 {done}/{total} 个视频"
+  "rewardProgress": "已观看 {done}/{total} 个视频",
+  "rewardAdFreeUntil": "{when}前无广告",
+  "rewardExtendPrompt": "延长时间，更久无广告",
+  "rewardWatchMore": "再看一个",
+  "rewardHourDone": "这一小时的观看次数已用完。{when}可再观看更多视频",
+  "rewardAtMax": "你已无广告至明天{when}，这是可添加的上限"
 }

@@ -682,5 +682,10 @@
   "rewardPrompt": "Cansado de anúncios? Veja 2 vídeos e fique meia hora sem anúncios",
   "rewardNotReady": "Nenhum anúncio está pronto agora. Tente novamente em instantes.",
   "allToolsLabel": "Todas as ferramentas",
-  "rewardProgress": "{done} de {total} vídeos assistidos"
+  "rewardProgress": "{done} de {total} vídeos assistidos",
+  "rewardAdFreeUntil": "Sem anúncios até {when}",
+  "rewardExtendPrompt": "Prolongue e fique sem anúncios por mais tempo",
+  "rewardWatchMore": "Assistir mais",
+  "rewardHourDone": "Isso é tudo por esta hora. Mais vídeos estarão disponíveis às {when}",
+  "rewardAtMax": "Você está sem anúncios até amanhã às {when}. Esse é o máximo que dá para adicionar"
 }

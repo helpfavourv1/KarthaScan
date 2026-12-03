@@ -217,4 +217,59 @@ void main() {
     await r.markPromptShown();
     expect(r.promptBlocker(now: t0, adsRemoved: false, adsAllowed: true, adLoaded: true), 'already shown for this interstitial');
   });
+
+  group('extending', () {
+    Future<void> startReward() async {
+      await setUpService();
+      await r.grant(now: t0);
+      await r.grant(now: t0);
+    }
+
+    test('not available without a running reward', () async {
+      await setUpService();
+      expect(r.extendStatus(t0), ExtendStatus.notActive);
+      expect(await r.extend(now: t0), isFalse);
+    });
+
+    test('each video adds 15 minutes', () async {
+      await startReward();
+      final DateTime before = r.endsAt!;
+      expect(await r.extend(now: t0), isTrue);
+      expect(r.endsAt, before.add(const Duration(minutes: 15)));
+    });
+
+    test('4 per hour, then the next time is when the oldest leaves the hour', () async {
+      await startReward();
+      for (int i = 0; i < 4; i++) {
+        expect(await r.extend(now: t0.add(Duration(minutes: i))), isTrue);
+      }
+      final DateTime t = t0.add(const Duration(minutes: 10));
+      expect(r.extendStatus(t), ExtendStatus.hourFull);
+      expect(await r.extend(now: t), isFalse);
+      expect(r.nextExtendAt(t), t0.add(const Duration(hours: 1)));
+      final DateTime later = t0.add(const Duration(hours: 1, minutes: 1));
+      expect(r.extendStatus(later), ExtendStatus.available);
+    });
+
+    test('never more than 24 hours ahead, last video adds only what fits', () async {
+      await startReward();
+      r.endsAt = t0.add(const Duration(hours: 23, minutes: 50));
+      expect(await r.extend(now: t0), isTrue);
+      expect(r.endsAt, t0.add(const Duration(hours: 24)));
+      expect(r.extendStatus(t0), ExtendStatus.atMax);
+      expect(await r.extend(now: t0), isFalse);
+    });
+
+    test('watch times survive a restart', () async {
+      await startReward();
+      await r.extend(now: t0);
+      final RewardService again = RewardService.forTest();
+      await again.initialize(now: t0);
+      expect(again.endsAt, r.endsAt);
+      for (int i = 0; i < 3; i++) {
+        await again.extend(now: t0);
+      }
+      expect(again.extendStatus(t0), ExtendStatus.hourFull);
+    });
+  });
 }

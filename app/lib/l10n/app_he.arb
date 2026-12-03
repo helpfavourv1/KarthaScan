@@ -682,5 +682,10 @@
   "rewardPrompt": "נמאס מפרסומות? צפו ב-2 סרטונים וקבלו חצי שעה בלי פרסומות",
   "rewardNotReady": "אין כרגע פרסומת מוכנה. נסו שוב בעוד רגע.",
   "allToolsLabel": "כל הכלים",
-  "rewardProgress": "נצפו {done} מתוך {total} סרטונים"
+  "rewardProgress": "נצפו {done} מתוך {total} סרטונים",
+  "rewardAdFreeUntil": "ללא פרסומות עד {when}",
+  "rewardExtendPrompt": "האריכו והישארו ללא פרסומות זמן רב יותר",
+  "rewardWatchMore": "צפו בעוד",
+  "rewardHourDone": "זה הכול לשעה הזו. סרטונים נוספים יהיו זמינים ב-{when}",
+  "rewardAtMax": "אין פרסומות עד מחר ב-{when}. זה המקסימום שאפשר להוסיף"
 }

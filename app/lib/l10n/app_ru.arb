@@ -775,5 +775,10 @@
   "rewardPrompt": "Надоела реклама? Посмотрите 2 видео и получите полчаса без рекламы",
   "rewardNotReady": "Сейчас нет готовой рекламы. Попробуйте чуть позже.",
   "allToolsLabel": "Все инструменты",
-  "rewardProgress": "Просмотрено видео: {done} из {total}"
+  "rewardProgress": "Просмотрено видео: {done} из {total}",
+  "rewardAdFreeUntil": "Без рекламы до {when}",
+  "rewardExtendPrompt": "Продлите и оставайтесь без рекламы дольше",
+  "rewardWatchMore": "Смотреть ещё",
+  "rewardHourDone": "На этот час всё. Новые видео будут доступны в {when}",
+  "rewardAtMax": "Вы без рекламы до завтра, {when}. Больше добавить нельзя"
 }

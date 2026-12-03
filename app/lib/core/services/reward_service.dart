@@ -33,6 +33,12 @@ class RewardService {
   static const int dismissHideInterstitials = 1;
   static const int chipDismissHideInterstitials = 0;
 
+  /// While a reward runs, more videos can be watched to extend it.
+  static const Duration extendPerVideo = Duration(minutes: 15);
+  static const int extendsPerHour = 4;
+  static const Duration maxAhead = Duration(hours: 24);
+  static const Duration extendChipEvery = Duration(minutes: 7);
+
   static const String _endsKey = 'reward.ends_at';
   static const String _progressKey = 'reward.videos_watched';
   static const String _progressAtKey = 'reward.videos_watched_at';
@@ -42,6 +48,7 @@ class RewardService {
   static const String _promptedAtKey = 'reward.prompted_at_count';
   static const String _chipHiddenUntilKey = 'reward.chip_hidden_until_count';
   static const String _schemaKey = 'reward.schema';
+  static const String _extendsKey = 'reward.extend_times';
 
   /// Bump when a saved value changes meaning, and add a step to [migrate].
   /// 2 = hiding windows are at most 2 interstitials long.
@@ -50,6 +57,7 @@ class RewardService {
   static const int schemaVersion = 3;
 
   DateTime? endsAt;
+  final List<DateTime> _extendTimes = <DateTime>[];
   int _progress = 0;
   DateTime? _progressAt;
   /// Interstitials really shown, over the life of the install.
@@ -86,6 +94,9 @@ class RewardService {
     _hiddenUntilCount = prefs.getInt(_hiddenUntilCountKey) ?? 0;
     _promptedAtCount = prefs.getInt(_promptedAtKey) ?? 0;
     _chipHiddenUntilCount = prefs.getInt(_chipHiddenUntilKey) ?? 0;
+    _extendTimes
+      ..clear()
+      ..addAll((prefs.getStringList(_extendsKey) ?? <String>[]).map(DateTime.tryParse).whereType<DateTime>());
     final int saved = prefs.getInt(_schemaKey) ?? 1;
     if (saved < schemaVersion) {
       migrate(saved, now: now ?? DateTime.now());
@@ -135,6 +146,7 @@ class RewardService {
     await prefs.setInt(_hiddenUntilCountKey, _hiddenUntilCount);
     await prefs.setInt(_promptedAtKey, _promptedAtCount);
     await prefs.setInt(_chipHiddenUntilKey, _chipHiddenUntilCount);
+    await prefs.setStringList(_extendsKey, _extendTimes.map((DateTime d) => d.toIso8601String()).toList());
     await prefs.setInt(_schemaKey, schemaVersion);
   }
 
@@ -196,6 +208,44 @@ class RewardService {
     await _save();
     _notify();
     return false;
+  }
+
+  List<DateTime> _recentExtends(DateTime t) =>
+      _extendTimes.where((DateTime d) => t.difference(d) < const Duration(hours: 1) && !d.isAfter(t)).toList()..sort();
+
+  /// Whether another extension video may be watched right now.
+  ExtendStatus extendStatus([DateTime? now]) {
+    final DateTime t = now ?? DateTime.now();
+    if (!isActive(t)) return ExtendStatus.notActive;
+    if (timeLeft(t) >= maxAhead) return ExtendStatus.atMax;
+    if (_recentExtends(t).length >= extendsPerHour) return ExtendStatus.hourFull;
+    return ExtendStatus.available;
+  }
+
+  /// When the next extension video is allowed, once 4 were watched in the hour.
+  DateTime? nextExtendAt([DateTime? now]) {
+    final DateTime t = now ?? DateTime.now();
+    final List<DateTime> r = _recentExtends(t);
+    if (r.length < extendsPerHour) return null;
+    return r.first.add(const Duration(hours: 1));
+  }
+
+  /// A finished video while a reward runs adds time, never past [maxAhead].
+  /// Returns true when time was added.
+  Future<bool> extend({DateTime? now}) async {
+    final DateTime t = now ?? DateTime.now();
+    if (extendStatus(t) != ExtendStatus.available) return false;
+    final DateTime cap = t.add(maxAhead);
+    DateTime next = endsAt!.add(extendPerVideo);
+    if (next.isAfter(cap)) next = cap;
+    endsAt = next;
+    _extendTimes
+      ..removeWhere((DateTime d) => t.difference(d) >= const Duration(hours: 1))
+      ..add(t);
+    DebugLogService().log('ads', 'reward extended, ad-free until $next');
+    await _save();
+    _refreshActive(t);
+    return true;
   }
 
   /// The X on the Home card: card and chip stay away for the next few interstitials.
@@ -285,3 +335,5 @@ class RewardService {
     interstitialClosedTick.value++;
   }
 }
+
+enum ExtendStatus { notActive, available, hourFull, atMax }

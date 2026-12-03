@@ -682,5 +682,10 @@
   "rewardPrompt": "Marre des pubs ? Regardez 2 vidéos, une demi-heure sans pub",
   "rewardNotReady": "Aucune publicité n'est prête pour le moment. Réessayez dans un instant.",
   "allToolsLabel": "Tous les outils",
-  "rewardProgress": "{done} vidéo(s) sur {total} regardée(s)"
+  "rewardProgress": "{done} vidéo(s) sur {total} regardée(s)",
+  "rewardAdFreeUntil": "Sans publicité jusqu'à {when}",
+  "rewardExtendPrompt": "Prolongez et restez sans publicité plus longtemps",
+  "rewardWatchMore": "Regarder encore",
+  "rewardHourDone": "C'est tout pour cette heure. D'autres vidéos seront disponibles à {when}",
+  "rewardAtMax": "Vous êtes sans publicité jusqu'à demain {when}. C'est le maximum que vous pouvez ajouter"
 }

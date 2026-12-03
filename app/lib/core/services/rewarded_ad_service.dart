@@ -128,7 +128,13 @@ class RewardedAdService {
       if (!done.isCompleted) done.complete(false);
     }
     final bool ok = await done.future;
-    if (ok) await RewardService.instance.grant();
+    if (ok) {
+      if (RewardService.instance.isActive()) {
+        await RewardService.instance.extend();
+      } else {
+        await RewardService.instance.grant();
+      }
+    }
     unawaited(preload());
     return ok;
   }

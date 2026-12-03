@@ -775,5 +775,10 @@
   "rewardPrompt": "Chán quảng cáo? Xem 2 video, được nửa giờ không quảng cáo",
   "rewardNotReady": "Hiện chưa có quảng cáo sẵn sàng. Hãy thử lại sau giây lát.",
   "allToolsLabel": "Tất cả công cụ",
-  "rewardProgress": "Đã xem {done}/{total} video"
+  "rewardProgress": "Đã xem {done}/{total} video",
+  "rewardAdFreeUntil": "Không quảng cáo đến {when}",
+  "rewardExtendPrompt": "Gia hạn để không có quảng cáo lâu hơn",
+  "rewardWatchMore": "Xem thêm",
+  "rewardHourDone": "Đã hết lượt cho giờ này. Sẽ xem được thêm video lúc {when}",
+  "rewardAtMax": "Bạn không có quảng cáo đến ngày mai lúc {when}. Đây là mức tối đa có thể thêm"
 }

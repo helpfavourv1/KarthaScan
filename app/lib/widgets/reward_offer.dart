@@ -15,12 +15,6 @@ import '../router.dart' show rootOverlay, rootOverlayContext;
 String _clock(BuildContext c, DateTime t) =>
     MaterialLocalizations.of(c).formatTimeOfDay(TimeOfDay.fromDateTime(t), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(c));
 
-String _left(Duration d) {
-  final int h = d.inHours;
-  final int m = d.inMinutes % 60;
-  return h > 0 ? '${h}h ${m}m' : '${m}m';
-}
-
 /// Every entry point goes through here: a clear confirmation first, then the ad.
 Future<void> startRewardOffer(BuildContext callerContext) async {
   if (RewardService.instance.offerInProgress) return;
@@ -32,7 +26,57 @@ Future<void> startRewardOffer(BuildContext callerContext) async {
   }
 }
 
+/// While ad-free: offer more videos to extend, or say why not.
+Future<void> _runExtendOffer(BuildContext callerContext, {bool watchedOne = false}) async {
+  final BuildContext context = rootOverlayContext() ?? callerContext;
+  final AppLocalizations l10n = AppLocalizations.of(context);
+  final RewardService r = RewardService.instance;
+  final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+  final ExtendStatus st = r.extendStatus();
+  if (st == ExtendStatus.notActive) return;
+  final String until = _clock(context, r.endsAt ?? DateTime.now());
+  String? limit;
+  if (st == ExtendStatus.hourFull) {
+    limit = l10n.rewardHourDone(_clock(context, r.nextExtendAt() ?? DateTime.now()));
+  } else if (st == ExtendStatus.atMax) {
+    limit = l10n.rewardAtMax(until);
+  }
+  final bool? yes = await showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (BuildContext ctx) => AdExempt(child: SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+        child: Column(
+          key: const ValueKey<String>('rewardExtendSheet'),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(l10n.rewardAdFreeUntil(until), style: Theme.of(ctx).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Text(limit ?? l10n.rewardExtendPrompt),
+            const SizedBox(height: 16),
+            if (limit == null) FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(watchedOne ? l10n.rewardWatchMore : l10n.rewardWatch)),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.rewardNoThanks)),
+          ],
+        ),
+      ),
+    )),
+  );
+  if (yes != true) return;
+  if (!RewardedAdService.instance.loaded.value) {
+    unawaited(RewardedAdService.instance.preload());
+    messenger.showSnackBar(SnackBar(content: Text(l10n.rewardNotReady)));
+    return;
+  }
+  final bool ok = await RewardedAdService.instance.show();
+  if (!ok || !context.mounted) return;
+  await _runExtendOffer(callerContext, watchedOne: true);
+}
+
 Future<void> _runRewardOffer(BuildContext callerContext) async {
+  if (RewardService.instance.isActive()) return _runExtendOffer(callerContext);
   // The prompt listener sits above the app's navigator, so a sheet cannot open from
   // its own context. Always open from the navigator's own context.
   final BuildContext context = rootOverlayContext() ?? callerContext;
@@ -119,11 +163,17 @@ class _RewardHomeCardState extends State<RewardHomeCard> {
     return ListenableBuilder(
       listenable: _all(sub),
       builder: (BuildContext context, Widget? _) {
-        final bool show = RewardService.instance.shouldShowCard(
-          adsRemoved: sub.adsRemoved.value,
-          adsAllowed: _adsAllowed(),
-          adLoaded: RewardedAdService.instance.loaded.value,
-        );
+        final RewardService r = RewardService.instance;
+        final bool extendMode = r.extendStatus() == ExtendStatus.available &&
+            !sub.adsRemoved.value &&
+            _adsAllowed() &&
+            RewardedAdService.instance.loaded.value;
+        final bool show = extendMode ||
+            r.shouldShowCard(
+              adsRemoved: sub.adsRemoved.value,
+              adsAllowed: _adsAllowed(),
+              adLoaded: RewardedAdService.instance.loaded.value,
+            );
         if (!show) return const SizedBox.shrink();
         final AppLocalizations l10n = AppLocalizations.of(context);
         final ColorScheme cs = Theme.of(context).colorScheme;
@@ -142,12 +192,18 @@ class _RewardHomeCardState extends State<RewardHomeCard> {
                     Icon(Icons.play_circle_outline, color: cs.onSecondaryContainer),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(l10n.rewardCardTitle, style: TextStyle(color: cs.onSecondaryContainer, fontWeight: FontWeight.w600)),
+                      child: extendMode
+                          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                              Text(l10n.rewardAdFreeUntil(_clock(context, r.endsAt!)), style: TextStyle(color: cs.onSecondaryContainer, fontWeight: FontWeight.w700)),
+                              Text(l10n.rewardExtendPrompt, style: TextStyle(color: cs.onSecondaryContainer)),
+                            ])
+                          : Text(l10n.rewardCardTitle, style: TextStyle(color: cs.onSecondaryContainer, fontWeight: FontWeight.w600)),
                     ),
-                    IconButton(
-                      icon: Icon(Icons.close, color: cs.onSecondaryContainer),
-                      onPressed: () => RewardService.instance.dismissCard(),
-                    ),
+                    if (!extendMode)
+                      IconButton(
+                        icon: Icon(Icons.close, color: cs.onSecondaryContainer),
+                        onPressed: () => RewardService.instance.dismissCard(),
+                      ),
                   ],
                 ),
               ),
@@ -195,14 +251,13 @@ class _RewardTileState extends State<RewardTile> {
         final AppLocalizations l10n = AppLocalizations.of(context);
         final RewardService r = RewardService.instance;
         final bool active = r.isActive();
-        final String status = l10n.rewardStatus(_left(r.timeLeft()));
         String title = l10n.rewardWatchButton;
         String? sub2;
         if (active) {
-          title = l10n.rewardActiveUntil(_clock(context, r.endsAt!));
-          sub2 = status;
+          title = l10n.rewardAdFreeUntil(_clock(context, r.endsAt!));
+          sub2 = l10n.rewardExtendPrompt;
         }
-        final bool enabled = !active;
+        const bool enabled = true;
         if (widget.asButton) {
           return AdExempt(child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
             OutlinedButton.icon(
@@ -239,11 +294,31 @@ class RewardPromptListenerState extends State<RewardPromptListener> {
   void initState() {
     super.initState();
     RewardService.instance.interstitialClosedTick.addListener(_onClosed);
+    _extendTimer = Timer.periodic(RewardService.extendChipEvery, (_) => _onExtendTick());
+  }
+
+  Timer? _extendTimer;
+
+  /// Every 7 minutes while ad-free: offer more time. Closing it hides nothing.
+  void _onExtendTick() {
+    if (!mounted || _chip != null) return;
+    final SubscriptionProvider sub = Provider.of<SubscriptionProvider>(context, listen: false);
+    final RewardService r = RewardService.instance;
+    final AppLifecycleState? life = WidgetsBinding.instance.lifecycleState;
+    if (life != null && life != AppLifecycleState.resumed) return;
+    if (sub.adsRemoved.value || !_adsAllowed() || r.offerInProgress || BlockingDialogWatcher.blocking > 0) return;
+    if (r.extendStatus() != ExtendStatus.available || !RewardedAdService.instance.loaded.value) {
+      DebugLogService().log('ads', 'extend chip not shown: ${r.extendStatus().name}');
+      return;
+    }
+    DebugLogService().log('ads', 'extend chip shown');
+    showChip();
   }
 
   @override
   void dispose() {
     RewardService.instance.interstitialClosedTick.removeListener(_onClosed);
+    _extendTimer?.cancel();
     _hideChip();
     super.dispose();
   }
@@ -291,6 +366,7 @@ class RewardPromptListenerState extends State<RewardPromptListener> {
     if (ctx == null || !ctx.mounted || overlay == null) return;
     _hideChip();
     final AppLocalizations l10n = AppLocalizations.of(ctx);
+    final bool extend = RewardService.instance.isActive();
     final double top = MediaQuery.paddingOf(ctx).top + kToolbarHeight + 4;
     _chip = OverlayEntry(
       builder: (BuildContext c) => Positioned(
@@ -305,7 +381,14 @@ class RewardPromptListenerState extends State<RewardPromptListener> {
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(14, 4, 4, 4),
             child: Row(children: <Widget>[
-              Expanded(child: Text(l10n.rewardPrompt, style: TextStyle(color: Theme.of(c).colorScheme.onInverseSurface, fontSize: 14, fontWeight: FontWeight.w600))),
+              Expanded(
+                child: extend
+                    ? Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: <Widget>[
+                        Text(l10n.rewardAdFreeUntil(_clock(c, RewardService.instance.endsAt ?? DateTime.now())), style: TextStyle(color: Theme.of(c).colorScheme.onInverseSurface, fontSize: 14, fontWeight: FontWeight.w700)),
+                        Text(l10n.rewardExtendPrompt, style: TextStyle(color: Theme.of(c).colorScheme.onInverseSurface, fontSize: 13)),
+                      ])
+                    : Text(l10n.rewardPrompt, style: TextStyle(color: Theme.of(c).colorScheme.onInverseSurface, fontSize: 14, fontWeight: FontWeight.w600)),
+              ),
               FilledButton(
                 key: const ValueKey<String>('rewardChipWatch'),
                 style: FilledButton.styleFrom(

@@ -775,5 +775,10 @@
   "rewardPrompt": "Trött på annonser? Se 2 videor och få en halvtimme utan annonser",
   "rewardNotReady": "Ingen annons är redo just nu. Försök igen om en stund.",
   "allToolsLabel": "Alla verktyg",
-  "rewardProgress": "{done} av {total} videor sedda"
+  "rewardProgress": "{done} av {total} videor sedda",
+  "rewardAdFreeUntil": "Reklamfritt till {when}",
+  "rewardExtendPrompt": "Förläng och förbli reklamfri längre",
+  "rewardWatchMore": "Se fler",
+  "rewardHourDone": "Det var allt för den här timmen. Fler videor finns tillgängliga kl. {when}",
+  "rewardAtMax": "Du är reklamfri till i morgon {when}. Det är det mesta du kan lägga till"
 }

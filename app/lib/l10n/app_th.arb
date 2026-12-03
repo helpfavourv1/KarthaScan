@@ -775,5 +775,10 @@
   "rewardPrompt": "เบื่อโฆษณา? ดูวิดีโอ 2 รายการ ปลอดโฆษณา ครึ่งชั่วโมง",
   "rewardNotReady": "ตอนนี้ยังไม่มีโฆษณาพร้อมเล่น ลองใหม่อีกครั้งในอีกสักครู่",
   "allToolsLabel": "เครื่องมือทั้งหมด",
-  "rewardProgress": "ดูแล้ว {done} จาก {total} วิดีโอ"
+  "rewardProgress": "ดูแล้ว {done} จาก {total} วิดีโอ",
+  "rewardAdFreeUntil": "ไม่มีโฆษณาจนถึง {when}",
+  "rewardExtendPrompt": "ต่อเวลาเพื่อไม่มีโฆษณานานขึ้น",
+  "rewardWatchMore": "ดูเพิ่ม",
+  "rewardHourDone": "ชั่วโมงนี้ดูได้เท่านี้ จะดูวิดีโอเพิ่มได้ตอน {when}",
+  "rewardAtMax": "คุณไม่มีโฆษณาจนถึงพรุ่งนี้ {when} นี่คือค่าสูงสุดที่เพิ่มได้"
 }

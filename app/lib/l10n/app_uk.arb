@@ -775,5 +775,10 @@
   "rewardPrompt": "Набридла реклама? Перегляньте 2 відео й отримайте пів години без реклами",
   "rewardNotReady": "Зараз немає готової реклами. Спробуйте трохи згодом.",
   "allToolsLabel": "Усі інструменти",
-  "rewardProgress": "Переглянуто відео: {done} з {total}"
+  "rewardProgress": "Переглянуто відео: {done} з {total}",
+  "rewardAdFreeUntil": "Без реклами до {when}",
+  "rewardExtendPrompt": "Продовжте й залишайтеся без реклами довше",
+  "rewardWatchMore": "Дивитися ще",
+  "rewardHourDone": "На цю годину все. Нові відео будуть доступні о {when}",
+  "rewardAtMax": "Ви без реклами до завтра, {when}. Більше додати не можна"
 }

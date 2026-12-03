@@ -775,5 +775,10 @@
   "rewardPrompt": "Dość reklam? Obejrzyj 2 filmy i miej pół godziny bez reklam",
   "rewardNotReady": "Żadna reklama nie jest teraz gotowa. Spróbuj za chwilę.",
   "allToolsLabel": "Wszystkie narzędzia",
-  "rewardProgress": "Obejrzano {done} z {total} filmów"
+  "rewardProgress": "Obejrzano {done} z {total} filmów",
+  "rewardAdFreeUntil": "Bez reklam do {when}",
+  "rewardExtendPrompt": "Przedłuż i zostań bez reklam na dłużej",
+  "rewardWatchMore": "Obejrzyj więcej",
+  "rewardHourDone": "To wszystko na tę godzinę. Kolejne filmy będą dostępne o {when}",
+  "rewardAtMax": "Nie zobaczysz reklam do jutra do {when}. To maksimum, jakie można dodać"
 }

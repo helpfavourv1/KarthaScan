@@ -682,5 +682,10 @@
   "rewardPrompt": "سئمت من الإعلانات؟ شاهد فيديوهين واحصل على نصف ساعة بلا إعلانات",
   "rewardNotReady": "لا يوجد إعلان جاهز الآن. حاول مرة أخرى بعد قليل.",
   "allToolsLabel": "كل الأدوات",
-  "rewardProgress": "تمت مشاهدة {done} من {total} فيديوهات"
+  "rewardProgress": "تمت مشاهدة {done} من {total} فيديوهات",
+  "rewardAdFreeUntil": "بلا إعلانات حتى {when}",
+  "rewardExtendPrompt": "مدّد وابقَ بلا إعلانات لفترة أطول",
+  "rewardWatchMore": "شاهد المزيد",
+  "rewardHourDone": "هذا كل شيء لهذه الساعة. تتوفر فيديوهات أخرى عند {when}",
+  "rewardAtMax": "أنت بلا إعلانات حتى غدًا {when}. هذا أقصى ما يمكنك إضافته"
 }

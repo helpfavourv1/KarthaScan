@@ -682,5 +682,10 @@
   "rewardPrompt": "¿Harto de anuncios? Mira 2 vídeos y consigue media hora sin anuncios",
   "rewardNotReady": "No hay ningún anuncio listo ahora. Inténtalo de nuevo en un momento.",
   "allToolsLabel": "Todas las herramientas",
-  "rewardProgress": "{done} de {total} vídeos vistos"
+  "rewardProgress": "{done} de {total} vídeos vistos",
+  "rewardAdFreeUntil": "Sin anuncios hasta las {when}",
+  "rewardExtendPrompt": "Amplía y mantente sin anuncios más tiempo",
+  "rewardWatchMore": "Ver más",
+  "rewardHourDone": "Eso es todo por esta hora. Habrá más vídeos a las {when}",
+  "rewardAtMax": "Estás sin anuncios hasta mañana a las {when}. Es lo máximo que puedes añadir"
 }

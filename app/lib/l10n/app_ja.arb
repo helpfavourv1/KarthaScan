@@ -682,5 +682,10 @@
   "rewardPrompt": "広告にうんざり？ 動画2本で30分広告なし",
   "rewardNotReady": "今は再生できる広告がありません。しばらくしてからもう一度お試しください。",
   "allToolsLabel": "すべてのツール",
-  "rewardProgress": "動画{total}本中{done}本を視聴済み"
+  "rewardProgress": "動画{total}本中{done}本を視聴済み",
+  "rewardAdFreeUntil": "{when}まで広告なし",
+  "rewardExtendPrompt": "延長して、広告なしをさらに長く",
+  "rewardWatchMore": "もっと見る",
+  "rewardHourDone": "この1時間はここまでです。{when}に次の動画を視聴できます",
+  "rewardAtMax": "明日の{when}まで広告なしです。これ以上は追加できません"
 }

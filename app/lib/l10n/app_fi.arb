@@ -775,5 +775,10 @@
   "rewardPrompt": "Kyllästynyt mainoksiin? Katso 2 videota, saat puoli tuntia ilman mainoksia",
   "rewardNotReady": "Mainosta ei ole juuri nyt valmiina. Yritä hetken kuluttua uudelleen.",
   "allToolsLabel": "Kaikki työkalut",
-  "rewardProgress": "{done}/{total} videota katsottu"
+  "rewardProgress": "{done}/{total} videota katsottu",
+  "rewardAdFreeUntil": "Mainoksetta klo {when} asti",
+  "rewardExtendPrompt": "Jatka ja pysy mainoksetta pidempään",
+  "rewardWatchMore": "Katso lisää",
+  "rewardHourDone": "Tämän tunnin videot on katsottu. Lisää videoita on saatavilla klo {when}",
+  "rewardAtMax": "Olet mainoksetta huomiseen klo {when} asti. Enempää ei voi lisätä"
 }
