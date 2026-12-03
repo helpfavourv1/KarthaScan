@@ -257,11 +257,10 @@ class _RewardTileState extends State<RewardTile> {
           title = l10n.rewardAdFreeUntil(_clock(context, r.endsAt!));
           sub2 = l10n.rewardExtendPrompt;
         }
-        const bool enabled = true;
         if (widget.asButton) {
           return AdExempt(child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
             OutlinedButton.icon(
-              onPressed: enabled ? () => startRewardOffer(context) : null,
+              onPressed: () => startRewardOffer(context),
               icon: const Icon(Icons.play_circle_outline),
               label: Text(title, textAlign: TextAlign.center),
             ),
@@ -272,8 +271,7 @@ class _RewardTileState extends State<RewardTile> {
           leading: const Icon(Icons.play_circle_outline),
           title: Text(title),
           subtitle: sub2 == null ? null : Text(sub2),
-          enabled: enabled,
-          onTap: enabled ? () => startRewardOffer(context) : null,
+          onTap: () => startRewardOffer(context),
         ));
       },
     );
