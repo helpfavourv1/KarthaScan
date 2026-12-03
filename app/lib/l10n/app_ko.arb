@@ -687,5 +687,5 @@
   "rewardExtendPrompt": "연장해서 광고 없이 더 오래 사용하세요",
   "rewardWatchMore": "더 보기",
   "rewardHourDone": "이번 한 시간은 여기까지입니다. {when}에 더 많은 동영상을 볼 수 있습니다",
-  "rewardAtMax": "내일 {when}까지 광고가 없습니다. 더 추가할 수 있는 최대치입니다"
+  "rewardAtMax": "내일 {when}까지 광고가 없습니다"
 }

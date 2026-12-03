@@ -780,5 +780,5 @@
   "rewardExtendPrompt": "Gia hạn để không có quảng cáo lâu hơn",
   "rewardWatchMore": "Xem thêm",
   "rewardHourDone": "Đã hết lượt cho giờ này. Sẽ xem được thêm video lúc {when}",
-  "rewardAtMax": "Bạn không có quảng cáo đến ngày mai lúc {when}. Đây là mức tối đa có thể thêm"
+  "rewardAtMax": "Bạn không có quảng cáo đến ngày mai lúc {when}"
 }

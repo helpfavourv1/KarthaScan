@@ -780,5 +780,5 @@
   "rewardExtendPrompt": "Lanjutkan dan kekal bebas iklan lebih lama",
   "rewardWatchMore": "Tonton lagi",
   "rewardHourDone": "Itu sahaja untuk jam ini. Video lagi tersedia pada {when}",
-  "rewardAtMax": "Anda bebas iklan sehingga esok {when}. Itu had maksimum yang boleh ditambah"
+  "rewardAtMax": "Anda bebas iklan sehingga esok {when}"
 }

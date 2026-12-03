@@ -780,5 +780,5 @@
   "rewardExtendPrompt": "Przedłuż i zostań bez reklam na dłużej",
   "rewardWatchMore": "Obejrzyj więcej",
   "rewardHourDone": "To wszystko na tę godzinę. Kolejne filmy będą dostępne o {when}",
-  "rewardAtMax": "Nie zobaczysz reklam do jutra do {when}. To maksimum, jakie można dodać"
+  "rewardAtMax": "Nie zobaczysz reklam do jutra do {when}"
 }

@@ -344,7 +344,7 @@ Rewarded
 ## Ad-free extension (2026-12-03)
 - While a reward runs, each finished video adds 15 minutes (never shown in text). Up to 4 per rolling hour; total ad-free time ahead capped at 24 hours (the last video adds only what fits).
 - Chip every 7 minutes while ad-free (foreground, nothing blocking, video loaded): "Ad-free until <time> / Extend and stay ad-free longer [Watch]". Closing it hides nothing; it returns at the next 7-minute mark.
-- After a video: sheet shows the new time, button "Watch more"; at 4 in the hour: "That's all for this hour. More videos are available at <time>"; at the cap: "You're ad-free until tomorrow <time>. That's the most you can add".
+- After a video: sheet shows the new time, button "Watch more"; at 4 in the hour: "That's all for this hour. More videos are available at <time>"; at the cap: "You're ad-free until tomorrow <time>".
 - Home card and Settings tile use the same two lines while ad-free.
 - 5 new strings x 27 languages need native review: rewardAdFreeUntil, rewardExtendPrompt, rewardWatchMore, rewardHourDone, rewardAtMax. pt_PT inherits from pt.
 - Not verified on a phone. Test IDs only.

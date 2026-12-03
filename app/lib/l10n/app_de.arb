@@ -687,5 +687,5 @@
   "rewardExtendPrompt": "Verlängern und länger werbefrei bleiben",
   "rewardWatchMore": "Mehr ansehen",
   "rewardHourDone": "Das war alles für diese Stunde. Weitere Videos gibt es ab {when}",
-  "rewardAtMax": "Du bist werbefrei bis morgen {when}. Mehr kannst du nicht hinzufügen"
+  "rewardAtMax": "Du bist werbefrei bis morgen {when}"
 }

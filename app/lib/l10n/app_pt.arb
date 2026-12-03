@@ -687,5 +687,5 @@
   "rewardExtendPrompt": "Prolongue e fique sem anúncios por mais tempo",
   "rewardWatchMore": "Assistir mais",
   "rewardHourDone": "Isso é tudo por esta hora. Mais vídeos estarão disponíveis às {when}",
-  "rewardAtMax": "Você está sem anúncios até amanhã às {when}. Esse é o máximo que dá para adicionar"
+  "rewardAtMax": "Você está sem anúncios até amanhã às {when}"
 }

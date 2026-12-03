@@ -687,5 +687,5 @@
   "rewardExtendPrompt": "Prolongez et restez sans publicité plus longtemps",
   "rewardWatchMore": "Regarder encore",
   "rewardHourDone": "C'est tout pour cette heure. D'autres vidéos seront disponibles à {when}",
-  "rewardAtMax": "Vous êtes sans publicité jusqu'à demain {when}. C'est le maximum que vous pouvez ajouter"
+  "rewardAtMax": "Vous êtes sans publicité jusqu'à demain {when}"
 }

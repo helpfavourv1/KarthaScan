@@ -687,5 +687,5 @@
   "rewardExtendPrompt": "延長して、広告なしをさらに長く",
   "rewardWatchMore": "もっと見る",
   "rewardHourDone": "この1時間はここまでです。{when}に次の動画を視聴できます",
-  "rewardAtMax": "明日の{when}まで広告なしです。これ以上は追加できません"
+  "rewardAtMax": "明日の{when}まで広告なしです"
 }

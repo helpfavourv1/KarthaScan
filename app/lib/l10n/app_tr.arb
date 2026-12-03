@@ -780,5 +780,5 @@
   "rewardExtendPrompt": "Süreyi uzatın ve daha uzun reklamsız kalın",
   "rewardWatchMore": "Daha fazla izle",
   "rewardHourDone": "Bu saat için bu kadar. Daha fazla video {when} saatinde izlenebilir",
-  "rewardAtMax": "Yarın {when} saatine kadar reklamsızsınız. Ekleyebileceğiniz en fazla süre bu"
+  "rewardAtMax": "Yarın {when} saatine kadar reklamsızsınız"
 }

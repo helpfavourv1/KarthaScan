@@ -687,5 +687,5 @@
   "rewardExtendPrompt": "האריכו והישארו ללא פרסומות זמן רב יותר",
   "rewardWatchMore": "צפו בעוד",
   "rewardHourDone": "זה הכול לשעה הזו. סרטונים נוספים יהיו זמינים ב-{when}",
-  "rewardAtMax": "אין פרסומות עד מחר ב-{when}. זה המקסימום שאפשר להוסיף"
+  "rewardAtMax": "אין פרסומות עד מחר ב-{when}"
 }

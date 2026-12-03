@@ -780,5 +780,5 @@
   "rewardExtendPrompt": "Jatka ja pysy mainoksetta pidempään",
   "rewardWatchMore": "Katso lisää",
   "rewardHourDone": "Tämän tunnin videot on katsottu. Lisää videoita on saatavilla klo {when}",
-  "rewardAtMax": "Olet mainoksetta huomiseen klo {when} asti. Enempää ei voi lisätä"
+  "rewardAtMax": "Olet mainoksetta huomiseen klo {when} asti"
 }

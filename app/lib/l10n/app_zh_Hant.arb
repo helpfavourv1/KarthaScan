@@ -687,5 +687,5 @@
   "rewardExtendPrompt": "延長時間，更久無廣告",
   "rewardWatchMore": "再看一個",
   "rewardHourDone": "這一小時的觀看次數已用完。{when}可再觀看更多影片",
-  "rewardAtMax": "你已無廣告至明天{when}，這是可新增的上限"
+  "rewardAtMax": "你已無廣告至明天{when}"
 }

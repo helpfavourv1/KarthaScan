@@ -780,5 +780,5 @@
   "rewardExtendPrompt": "Verleng en blijf langer reclamevrij",
   "rewardWatchMore": "Meer kijken",
   "rewardHourDone": "Dat was het voor dit uur. Om {when} zijn er weer video's beschikbaar",
-  "rewardAtMax": "Je bent reclamevrij tot morgen {when}. Meer kun je niet toevoegen"
+  "rewardAtMax": "Je bent reclamevrij tot morgen {when}"
 }

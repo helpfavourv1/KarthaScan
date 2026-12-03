@@ -780,5 +780,5 @@
   "rewardExtendPrompt": "Forlæng og forbliv reklamefri længere",
   "rewardWatchMore": "Se flere",
   "rewardHourDone": "Det var alt for denne time. Flere videoer er tilgængelige kl. {when}",
-  "rewardAtMax": "Du er reklamefri til i morgen {when}. Det er det mest, du kan tilføje"
+  "rewardAtMax": "Du er reklamefri til i morgen {when}"
 }
