@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -246,8 +247,15 @@ class _TapOnReleaseState extends State<_TapOnRelease> {
   static const double _slop = 14;
   static const Duration _maxHold = Duration(milliseconds: 450);
   Offset? _down;
-  Duration? _downAt;
+  Timer? _holdTimer;
+  bool _held = false;
   bool _moved = false;
+
+  @override
+  void dispose() {
+    _holdTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -255,20 +263,25 @@ class _TapOnReleaseState extends State<_TapOnRelease> {
       behavior: HitTestBehavior.opaque,
       onPointerDown: (PointerDownEvent e) {
         _down = e.position;
-        _downAt = e.timeStamp;
         _moved = false;
+        _held = false;
+        _holdTimer?.cancel();
+        _holdTimer = Timer(_maxHold, () => _held = true);
       },
       onPointerMove: (PointerMoveEvent e) {
         final Offset? d = _down;
         if (d != null && (e.position - d).distance > _slop) _moved = true;
       },
-      onPointerCancel: (_) => _down = null,
+      onPointerCancel: (_) {
+        _down = null;
+        _holdTimer?.cancel();
+      },
       onPointerUp: (PointerUpEvent e) {
         final Offset? d = _down;
-        final Duration? at = _downAt;
         _down = null;
-        if (d == null || at == null || _moved) return;
-        if ((e.position - d).distance > _slop || e.timeStamp - at > _maxHold) return;
+        _holdTimer?.cancel();
+        if (d == null || _moved || _held) return;
+        if ((e.position - d).distance > _slop) return;
         widget.onTap();
       },
       child: widget.child,
