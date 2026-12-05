@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -11,6 +13,7 @@ import 'ink_board.dart';
 import 'signature_editor_bar.dart';
 import 'layer_control_panel.dart';
 import 'document_canvas.dart';
+import 'page_strip.dart';
 
 class ScanPreviewCard extends StatefulWidget {
   final ValueNotifier<ViewCentre?>? viewCentre;
@@ -49,6 +52,7 @@ class ScanPreviewCard extends StatefulWidget {
     this.initialPage = 0,
     this.onPageChanged,
     this.onEditFullscreen,
+    this.onReorderPages,
     this.leading,
     this.pageTransforms = const {},
   });
@@ -85,6 +89,9 @@ class ScanPreviewCard extends StatefulWidget {
   final int initialPage;
   final ValueChanged<int>? onPageChanged;
   final VoidCallback? onEditFullscreen;
+
+  /// The page strip moved a page. Without it the strip is not shown.
+  final Future<void> Function(int oldIndex, int newIndex)? onReorderPages;
 
   /// Shown at the start of the page row (the detail screen puts undo/redo here).
   final Widget? leading;
@@ -145,6 +152,23 @@ class _ScanPreviewCardState extends State<ScanPreviewCard> {
 
   void _goToPage(int index) {
     _pageController.animateToPage(index, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+  }
+
+  /// From the page strip: neighbours slide, far pages jump.
+  void _stripSelect(int index) {
+    if (!_pageController.hasClients || index == _currentPage) return;
+    if ((index - _currentPage).abs() <= 1) {
+      _goToPage(index);
+    } else {
+      _pageController.jumpToPage(index);
+    }
+  }
+
+  Future<void> _stripReorder(int oldIndex, int newIndex) async {
+    await widget.onReorderPages?.call(oldIndex, newIndex);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _pageController.hasClients) _pageController.jumpToPage(newIndex.clamp(0, _lastIndex));
+    });
   }
 
   Widget _buildSignatureControls() {
@@ -227,7 +251,16 @@ class _ScanPreviewCardState extends State<ScanPreviewCard> {
             textSecondary: textSecondary,
           ),
           Expanded(
-            child: DocumentCanvas(
+            child: Row(children: <Widget>[
+              if (widget.onReorderPages != null && PageStrip.shouldShow(pageCount: widget.pagePaths.length, editing: widget.editMode != TrayEditMode.none))
+                PageStrip(
+                  pagePaths: widget.pagePaths,
+                  transforms: widget.pageTransforms,
+                  current: _currentPage,
+                  onSelect: _stripSelect,
+                  onReorder: (int o, int n) => unawaited(_stripReorder(o, n)),
+                ),
+              Expanded(child: DocumentCanvas(
                 viewCentre: widget.viewCentre,
                 pagePaths: widget.pagePaths,
                 inkController: widget.inkController,
@@ -257,7 +290,8 @@ class _ScanPreviewCardState extends State<ScanPreviewCard> {
                   widget.onPageChanged?.call(index);
                 },
                 pageTransforms: widget.pageTransforms,
-              ),
+              )),
+            ]),
           ),
           // The control rows grow and shrink smoothly; the page area takes what is left.
           AnimatedSize(

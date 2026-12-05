@@ -423,6 +423,7 @@ class _ScanDetailScreenState extends State<ScanDetailScreen>
                             onClearStampPage: clearStampPage,
                             onClearAllStampLayers: clearAllStampLayers,
                             onEditFullscreen: () => openRoute('/edit/${document.id}'),
+                            onReorderPages: reorderPage,
                             pageTransforms: document.pageTransforms,
                           ),
                         ),

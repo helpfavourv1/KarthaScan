@@ -1,0 +1,94 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:katharscan/core/models/page_transform.dart';
+import 'package:katharscan/l10n/app_localizations.dart';
+import 'package:katharscan/widgets/page_strip.dart';
+
+void main() {
+  late List<String> paths;
+  setUp(() async {
+    final Directory dir = await Directory.systemTemp.createTemp('strip');
+    paths = <String>[];
+    for (int i = 0; i < 5; i++) {
+      final File f = File('${dir.path}/p$i.png')..writeAsBytesSync(img.encodePng(img.Image(width: 60, height: 80)));
+      paths.add(f.path);
+    }
+    PageStrip.collapsed.value = false;
+  });
+
+  Widget host({required int current, required void Function(int) onSelect, required void Function(int, int) onReorder, TextDirection dir = TextDirection.ltr}) => MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Directionality(
+          textDirection: dir,
+          child: Scaffold(
+            body: SizedBox(
+              height: 500,
+              child: Row(children: <Widget>[
+                PageStrip(pagePaths: paths, transforms: const <int, PageTransform>{}, current: current, onSelect: onSelect, onReorder: onReorder),
+                const Expanded(child: SizedBox()),
+              ]),
+            ),
+          ),
+        ),
+      );
+
+  test('shows from 3 pages and never while editing', () {
+    expect(PageStrip.shouldShow(pageCount: 2, editing: false), isFalse);
+    expect(PageStrip.shouldShow(pageCount: 3, editing: false), isTrue);
+    expect(PageStrip.shouldShow(pageCount: 9, editing: true), isFalse);
+  });
+
+  testWidgets('tap selects that page', (WidgetTester t) async {
+    int? picked;
+    await t.pumpWidget(host(current: 0, onSelect: (int i) => picked = i, onReorder: (int a, int b) {}));
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(find.byKey(const ValueKey<String>('stripPage2')));
+    expect(picked, 2);
+  });
+
+  testWidgets('press, hold and drag reorders with the final index', (WidgetTester t) async {
+    int? from;
+    int? to;
+    await t.pumpWidget(host(current: 0, onSelect: (int i) {}, onReorder: (int a, int b) { from = a; to = b; }));
+    await t.pump(const Duration(milliseconds: 300));
+    final Offset start = t.getCenter(find.byKey(const ValueKey<String>('stripPage0')));
+    final TestGesture g = await t.startGesture(start);
+    await t.pump(const Duration(milliseconds: 700));
+    for (int i = 1; i <= 10; i++) {
+      await g.moveTo(start + Offset(0, 17.0 * i));
+      await t.pump(const Duration(milliseconds: 30));
+    }
+    await g.up();
+    await t.pumpAndSettle();
+    expect(from, 0);
+    expect(to, 2);
+  });
+
+  testWidgets('a plain tap on the handle collapses and reopens it', (WidgetTester t) async {
+    await t.pumpWidget(host(current: 0, onSelect: (int i) {}, onReorder: (int a, int b) {}));
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(find.byKey(const ValueKey<String>('pageStripClose')));
+    await t.pump();
+    expect(find.byKey(const ValueKey<String>('pageStrip')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('pageStripOpen')), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey<String>('pageStripOpen')));
+    await t.pump();
+    expect(find.byKey(const ValueKey<String>('pageStrip')), findsOneWidget);
+  });
+
+  testWidgets('strip sits on the right in a right-to-left layout', (WidgetTester t) async {
+    await t.pumpWidget(host(current: 0, onSelect: (int i) {}, onReorder: (int a, int b) {}, dir: TextDirection.rtl));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(t.getTopLeft(find.byKey(const ValueKey<String>('pageStrip'))).dx, greaterThan(100));
+  });
+}

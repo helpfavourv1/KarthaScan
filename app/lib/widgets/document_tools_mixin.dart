@@ -723,6 +723,21 @@ mixin DocumentTools<T extends StatefulWidget> on State<T> {
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.pageResized)));
   }
 
+  /// The page strip moved a page: same order change as the Pages manager, with
+  /// every edit following its page.
+  Future<void> reorderPage(int oldIndex, int newIndex) async {
+    final doc = document;
+    if (doc == null) return;
+    final int n = doc.pagePaths.length;
+    if (oldIndex == newIndex || oldIndex < 0 || newIndex < 0 || oldIndex >= n || newIndex >= n) return;
+    final List<String> paths = List<String>.from(doc.pagePaths);
+    paths.insert(newIndex, paths.removeAt(oldIndex));
+    await scanProvider.updateDocumentPages(doc.id, paths);
+    scanProvider.viewedPage[doc.id] = newIndex;
+    resyncInkFromDocument();
+    countAdAction();
+  }
+
   Future<void> openPagesManager() async {
     final doc = document;
     if (doc == null || doc.pagePaths.isEmpty) return;

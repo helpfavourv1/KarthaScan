@@ -13,6 +13,7 @@ import '../core/services/share_service.dart';
 import '../core/utils/constants.dart';
 import '../widgets/compress_sheet.dart';
 import '../widgets/document_canvas.dart';
+import '../widgets/page_strip.dart';
 import '../widgets/document_tools_mixin.dart';
 import '../widgets/conditional_banner.dart';
 import '../widgets/edit_tray.dart';
@@ -418,6 +419,24 @@ class _FullScreenEditScreenState extends State<FullScreenEditScreen> with Docume
                   fillGhostPctX: _fillGhostPctX,
                   fillGhostPctY: _fillGhostPctY,
                 ),
+                // Page strip floats over the page's start edge, so the page keeps its size.
+                if (PageStrip.shouldShow(pageCount: doc.pagePaths.length, editing: _editMode != TrayEditMode.none || _fillDraft != null))
+                  PositionedDirectional(
+                    start: 0,
+                    top: 8,
+                    bottom: 8,
+                    child: PageStrip(
+                      overlay: true,
+                      pagePaths: doc.pagePaths,
+                      transforms: doc.pageTransforms,
+                      current: _currentPageIndex,
+                      onSelect: _goToPage,
+                      onReorder: (int o, int n) async {
+                        await reorderPage(o, n);
+                        if (mounted) WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _goToPage(n); });
+                      },
+                    ),
+                  ),
                 // Fill hint and Done float over the bottom of the page, so they take no height.
                 if (_editMode == TrayEditMode.fill && _fillDraft == null && _selectedStampId == null)
                   Positioned(
