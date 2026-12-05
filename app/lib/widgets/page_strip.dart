@@ -125,7 +125,7 @@ class _PageStripState extends State<PageStrip> {
               borderRadius: const BorderRadiusDirectional.horizontal(end: Radius.circular(10)),
               child: InkWell(
                 key: const ValueKey<String>('pageStripOpen'),
-                borderRadius: const BorderRadiusDirectional.horizontal(end: Radius.circular(10)),
+                customBorder: const RoundedRectangleBorder(borderRadius: BorderRadiusDirectional.horizontal(end: Radius.circular(10))),
                 onTap: () => PageStrip.collapsed.value = false,
                 child: SizedBox(
                   width: PageStrip.collapsedWidth,

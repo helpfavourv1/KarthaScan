@@ -2,6 +2,7 @@
 // reorders (edits follow), hides while a tool is open, and what it costs the
 // page area on the document screen and in Full screen.
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
