@@ -139,7 +139,7 @@ void main() {
       final Offset from = tester.getCenter(find.byKey(const ValueKey<String>('stripPage0')));
       final TestGesture g = await tester.startGesture(from);
       await pumpFor(700);
-      for (int i = 1; i <= 12; i++) {
+      for (int i = 1; i <= 16; i++) {
         await g.moveTo(from + Offset(0, 17.0 * i));
         await tester.pump(const Duration(milliseconds: 40));
       }
