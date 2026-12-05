@@ -182,9 +182,10 @@ class _PageStripState extends State<PageStrip> {
                         label: l10n.pageIndicator(i + 1, widget.pagePaths.length),
                         button: true,
                         selected: isCurrent,
-                        child: GestureDetector(
+                        // A plain pointer check instead of a tap recogniser: next to the
+                        // hold-to-drag listener a normal finger tap was never accepted.
+                        child: _TapOnRelease(
                           key: ValueKey<String>('stripPage$i'),
-                          behavior: HitTestBehavior.opaque,
                           onTap: () => widget.onSelect(i),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
@@ -223,6 +224,54 @@ class _PageStripState extends State<PageStrip> {
           ),
         );
       },
+    );
+  }
+}
+
+
+/// Fires [onTap] when a finger goes down and lifts again quickly without moving
+/// (not a scroll, not the hold-to-drag). Does not take part in the gesture arena,
+/// so it cannot be starved by the drag-to-reorder listener.
+class _TapOnRelease extends StatefulWidget {
+  const _TapOnRelease({super.key, required this.onTap, required this.child});
+
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  State<_TapOnRelease> createState() => _TapOnReleaseState();
+}
+
+class _TapOnReleaseState extends State<_TapOnRelease> {
+  static const double _slop = 14;
+  static const Duration _maxHold = Duration(milliseconds: 450);
+  Offset? _down;
+  Duration? _downAt;
+  bool _moved = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Listener(
+      behavior: HitTestBehavior.opaque,
+      onPointerDown: (PointerDownEvent e) {
+        _down = e.position;
+        _downAt = e.timeStamp;
+        _moved = false;
+      },
+      onPointerMove: (PointerMoveEvent e) {
+        final Offset? d = _down;
+        if (d != null && (e.position - d).distance > _slop) _moved = true;
+      },
+      onPointerCancel: (_) => _down = null,
+      onPointerUp: (PointerUpEvent e) {
+        final Offset? d = _down;
+        final Duration? at = _downAt;
+        _down = null;
+        if (d == null || at == null || _moved) return;
+        if ((e.position - d).distance > _slop || e.timeStamp - at > _maxHold) return;
+        widget.onTap();
+      },
+      child: widget.child,
     );
   }
 }

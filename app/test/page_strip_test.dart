@@ -56,6 +56,37 @@ void main() {
     expect(picked, 2);
   });
 
+  testWidgets('a finger-length tap (held ~100 ms) selects, a scroll or long hold does not', (WidgetTester t) async {
+    int? picked;
+    int count = 0;
+    await t.pumpWidget(host(current: 0, onSelect: (int i) { picked = i; count++; }, onReorder: (int a, int b) {}));
+    await t.pump(const Duration(milliseconds: 300));
+    final Offset c = t.getCenter(find.byKey(const ValueKey<String>('stripPage3')));
+    TestGesture g = await t.startGesture(c);
+    await t.pump(const Duration(milliseconds: 100));
+    await g.moveTo(c + const Offset(3, 3));
+    await t.pump(const Duration(milliseconds: 20));
+    await g.up();
+    await t.pump(const Duration(milliseconds: 600));
+    expect(picked, 3);
+    expect(count, 1);
+
+    // Moved well past the slop: a scroll, not a tap.
+    g = await t.startGesture(c);
+    await t.pump(const Duration(milliseconds: 50));
+    await g.moveTo(c + const Offset(0, 40));
+    await g.up();
+    await t.pump(const Duration(milliseconds: 600));
+    expect(count, 1);
+
+    // Held long (drag-to-reorder territory), released in place: not a tap.
+    g = await t.startGesture(c);
+    await t.pump(const Duration(milliseconds: 900));
+    await g.up();
+    await t.pump(const Duration(milliseconds: 600));
+    expect(count, 1);
+  });
+
   testWidgets('press, hold and drag reorders with the final index', (WidgetTester t) async {
     int? from;
     int? to;
