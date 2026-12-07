@@ -46,4 +46,48 @@ void main() {
     expect(c.inkPlacements['c']!.containsKey(0), isTrue);
     expect(c.inkPlacements['b']!.containsKey(1), isTrue, reason: 'other pages untouched');
   });
+
+  testWidgets('tapping an older signature selects it, tapping another switches', (WidgetTester tester) async {
+    final InkController c = InkController();
+    c.inks['a'] = ink('a', 3);
+    c.inks['b'] = ink('b', 7);
+    c.inkPlacements['a'] = <int, SignaturePlacement>{0: const SignaturePlacement(pctX: 0.5, pctY: 0.3)};
+    c.inkPlacements['b'] = <int, SignaturePlacement>{0: const SignaturePlacement(pctX: 0.5, pctY: 0.6)};
+    c.setEditInk('b');
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SizedBox(
+          width: 400,
+          height: 600,
+          child: InkOverlayPage(
+            controller: c,
+            pageIndex: 0,
+            imgW: 400,
+            imgH: 600,
+            iw: 400,
+            ih: 600,
+            dx: 0,
+            dy: 0,
+            accent: Colors.blue,
+          ),
+        ),
+      ),
+    ));
+    await tester.pump();
+    final Finder pics = find.byType(Image);
+    expect(pics, findsNWidgets(2));
+    await tester.tapAt(tester.getCenter(pics.at(0)));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(c.editInkId, 'a', reason: 'tap on the first signature selects it');
+    await tester.tapAt(tester.getCenter(pics.at(1)));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(c.editInkId, 'b');
+    // finger-length tap
+    final Offset at = tester.getCenter(pics.at(0));
+    final TestGesture g = await tester.startGesture(at);
+    await tester.pump(const Duration(milliseconds: 100));
+    await g.up();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(c.editInkId, 'a', reason: 'a held 100 ms tap selects too');
+  });
 }
