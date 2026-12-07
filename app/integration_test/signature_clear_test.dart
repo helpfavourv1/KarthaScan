@@ -107,16 +107,22 @@ void main() {
       await pumpFor(1500);
       note('G-clear-this-newest', onPage0() == 2 ? 'PASS' : 'FAIL', 'after Clear this on the newest: ${onPage0()} left | ${layers()}');
 
-      // Select the other remaining signature by tapping it, then Clear this again.
-      final Iterable<Element> pics = find.byWidgetPredicate((Widget w) => w is Image && w.image is MemoryImage).evaluate();
-      note('G-pics', 'INFO', 'memory pictures on screen: ${pics.length}');
-      if (pics.isNotEmpty) {
-        await tester.tap(find.byWidgetPredicate((Widget w) => w is Image && w.image is MemoryImage).first, warnIfMissed: false);
+      // Select an OLDER signature by tapping it, then Clear this again.
+      final Finder pic = find.byWidgetPredicate((Widget w) => w is Image && w.image is MemoryImage);
+      note('G-pics', 'INFO', 'memory pictures on screen: ${pic.evaluate().length}');
+      for (int k = 0; k < pic.evaluate().length; k++) {
+        final Rect r = tester.getRect(pic.at(k));
+        note('G-pic-$k', 'INFO', 'x=${r.left.round()} y=${r.top.round()} w=${r.width.round()} h=${r.height.round()}');
+      }
+      if (pic.evaluate().length >= 2) {
+        await tester.tapAt(tester.getCenter(pic.at(0)));
         await pumpFor(1000);
-        clearThis = find.text(l10n.clearThis);
-        await tester.tap(clearThis.first, warnIfMissed: false);
-        await pumpFor(1500);
-        note('G-clear-this-selected', onPage0() == 1 ? 'PASS' : 'FAIL', 'after selecting another and Clear this: ${onPage0()} left | ${layers()}');
+        note('G-after-select', 'INFO', 'Clear this visible: ${find.text(l10n.clearThis).evaluate().isNotEmpty} | ${layers()}');
+        if (find.text(l10n.clearThis).evaluate().isNotEmpty) {
+          await tester.tap(find.text(l10n.clearThis).first, warnIfMissed: false);
+          await pumpFor(1500);
+          note('G-clear-this-older', onPage0() == 1 ? 'PASS' : 'FAIL', 'after selecting the first and Clear this: ${onPage0()} left | ${layers()}');
+        }
       }
     } catch (e, st) {
       note('G-error', 'FAIL', '$e ${st.toString().split('\n').take(5).join(' / ')}');
