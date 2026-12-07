@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:katharscan/core/models/signature_placement.dart';
 import 'package:katharscan/l10n/app_localizations.dart';
 import 'package:katharscan/widgets/ink_board.dart';
@@ -48,9 +49,10 @@ void main() {
   });
 
   testWidgets('tapping an older signature selects it, tapping another switches', (WidgetTester tester) async {
+    final Uint8List png = Uint8List.fromList(img.encodePng(img.Image(width: 40, height: 16)));
     final InkController c = InkController();
-    c.inks['a'] = ink('a', 3);
-    c.inks['b'] = ink('b', 7);
+    c.inks['a'] = SignatureInk(id: 'a', bytes: png, label: 'A', aspect: 2.5);
+    c.inks['b'] = SignatureInk(id: 'b', bytes: png, label: 'B', aspect: 2.5);
     c.inkPlacements['a'] = <int, SignaturePlacement>{0: const SignaturePlacement(pctX: 0.5, pctY: 0.3)};
     c.inkPlacements['b'] = <int, SignaturePlacement>{0: const SignaturePlacement(pctX: 0.5, pctY: 0.6)};
     c.setEditInk('b');
