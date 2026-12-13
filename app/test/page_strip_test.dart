@@ -1,6 +1,8 @@
+import 'dart:ui' as ui;
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
@@ -76,6 +78,29 @@ void main() {
       }
     }
     setHost(() {});
+  });
+
+  testWidgets('the border is really painted over the thumbnail (pixel check)', (WidgetTester t) async {
+    final GlobalKey shot = GlobalKey();
+    await t.pumpWidget(RepaintBoundary(key: shot, child: host(current: 1, onSelect: (int i) {}, onReorder: (int a, int b) {})));
+    await t.pump(const Duration(milliseconds: 300));
+    final Rect cur = t.getRect(find.byKey(const ValueKey<String>('stripPage1')));
+    final Rect other = t.getRect(find.byKey(const ValueKey<String>('stripPage2')));
+    final Color primary = Theme.of(t.element(find.byType(PageStrip))).colorScheme.primary;
+    await t.runAsync(() async {
+      final RenderRepaintBoundary b = shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final ui.Image im = await b.toImage();
+      final ByteData bd = (await im.toByteData())!;
+      Color at(double x, double y) {
+        final int o = ((y.round() * im.width) + x.round()) * 4;
+        return Color.fromARGB(bd.getUint8(o + 3), bd.getUint8(o), bd.getUint8(o + 1), bd.getUint8(o + 2));
+      }
+      // Padding is 4: the border box starts 4px inside the item; sample 1.5px in from its left edge.
+      final Color onCurrent = at(cur.left + 4 + 1.5, cur.center.dy);
+      final Color onOther = at(other.left + 4 + 1.5, other.center.dy);
+      expect(onCurrent.toARGB32() & 0xFFFFFF, primary.toARGB32() & 0xFFFFFF, reason: 'current thumbnail shows the primary-colour border');
+      expect(onOther.toARGB32() & 0xFFFFFF, isNot(primary.toARGB32() & 0xFFFFFF), reason: 'other thumbnails do not');
+    });
   });
 
   testWidgets('tap selects that page', (WidgetTester t) async {

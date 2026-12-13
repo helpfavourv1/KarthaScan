@@ -191,6 +191,8 @@ class _PageStripState extends State<PageStrip> {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                             child: DecoratedBox(
+                              // Drawn over the picture: behind it the page image hid the whole border.
+                              position: DecorationPosition.foreground,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(5),
                                 border: Border.all(color: isCurrent ? cs.primary : cs.outlineVariant, width: isCurrent ? 2.5 : 1),
