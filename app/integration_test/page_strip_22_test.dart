@@ -173,6 +173,19 @@ void main() {
       await fingerTap(find.byKey(const ValueKey<String>('stripPage3')));
       note('Q-border-restart', thick() == '[3]' ? 'PASS' : 'FAIL', 'thick border on ${thick()} (want [3])');
       note('Q-restart-tap', stripCurrent() == 3 && label(4) ? 'PASS' : 'FAIL', state('tap thumb 4 after reopen'));
+      // Full-screen editor: the same strip drawn as an overlay.
+      provider.viewedPage.clear();
+      router.go('/');
+      await pumpFor(600);
+      router.push('/edit/strip22');
+      await pumpFor(3000);
+      note('Q-full-open', 'INFO', 'strip present: ${find.byType(PageStrip).evaluate().isNotEmpty} | thick=${thick()}');
+      if (find.byType(PageStrip).evaluate().isNotEmpty) {
+        await fingerTap(find.byKey(const ValueKey<String>('stripPage3')));
+        note('Q-full-border-4', thick() == '[3]' && label(4) ? 'PASS' : 'FAIL', 'thick border on ${thick()} (want [3]) label4=${label(4)}');
+        await fingerTap(find.byKey(const ValueKey<String>('stripPage1')), wobble: 4);
+        note('Q-full-border-2', thick() == '[1]' && label(2) ? 'PASS' : 'FAIL', 'thick border on ${thick()} (want [1]) label2=${label(2)}');
+      }
     } catch (e, st) {
       note('Q-error', 'FAIL', '$e ${st.toString().split('\n').take(5).join(' / ')}');
     }
