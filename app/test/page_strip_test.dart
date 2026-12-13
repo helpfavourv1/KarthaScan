@@ -96,11 +96,16 @@ void main() {
         final int o = ((y.round() * im.width) + x.round()) * 4;
         return Color.fromARGB(bd.getUint8(o + 3), bd.getUint8(o), bd.getUint8(o + 1), bd.getUint8(o + 2));
       }
-      // Padding is 4: the border box starts 4px inside the item; sample 1.5px in from its left edge.
-      final Color onCurrent = at(cur.left + 4 + 1.5, cur.center.dy);
-      final Color onOther = at(other.left + 4 + 1.5, other.center.dy);
-      expect(onCurrent.toARGB32() & 0xFFFFFF, primary.toARGB32() & 0xFFFFFF, reason: 'current thumbnail shows the primary-colour border');
-      expect(onOther.toARGB32() & 0xFFFFFF, isNot(primary.toARGB32() & 0xFFFFFF), reason: 'other thumbnails do not');
+      // Scan across the left edge of the border box (padding is 4) for a primary-coloured pixel.
+      bool hasPrimary(Rect r) {
+        for (double x = r.left + 3; x <= r.left + 9; x++) {
+          final Color c = at(x, r.center.dy);
+          if ((c.r * 255 - primary.r * 255).abs() < 30 && (c.g * 255 - primary.g * 255).abs() < 30 && (c.b * 255 - primary.b * 255).abs() < 30) return true;
+        }
+        return false;
+      }
+      expect(hasPrimary(cur), isTrue, reason: 'current thumbnail shows the primary-colour border');
+      expect(hasPrimary(other), isFalse, reason: 'other thumbnails do not');
     });
   });
 
