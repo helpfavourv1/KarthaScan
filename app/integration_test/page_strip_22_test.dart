@@ -91,7 +91,21 @@ void main() {
 
     int stripCurrent() => tester.widget<PageStrip>(find.byType(PageStrip).first).current;
     bool label(int n) => find.text(l10n.pageIndicator(n, 22)).evaluate().isNotEmpty;
-    String state(String what) => '$what | strip.current=${find.byType(PageStrip).evaluate().isEmpty ? 'none' : stripCurrent()} label1=${label(1)} label4=${label(4)} label10=${label(10)} label15=${label(15)} viewed=${provider.viewedPage['strip22']}';
+    // Which thumbnails are drawn with the thick (selected) border right now.
+    String thick() {
+      final List<int> out = <int>[];
+      for (int i = 0; i < 22; i++) {
+        final Finder f = find.byKey(ValueKey<String>('stripPage$i'));
+        if (f.evaluate().isEmpty) continue;
+        final Finder box = find.descendant(of: f, matching: find.byType(DecoratedBox));
+        if (box.evaluate().isEmpty) continue;
+        final BoxDecoration d = tester.widget<DecoratedBox>(box.first).decoration as BoxDecoration;
+        if (d.border is Border && (d.border! as Border).top.width > 2) out.add(i);
+      }
+      return out.toString();
+    }
+
+    String state(String what) => '$what | strip.current=${find.byType(PageStrip).evaluate().isEmpty ? 'none' : stripCurrent()} label1=${label(1)} label4=${label(4)} label10=${label(10)} label15=${label(15)} thickBorder=${thick()} viewed=${provider.viewedPage['strip22']}';
 
     // A tap like a finger: down, hold ~90 ms, small wobble, up.
     Future<void> fingerTap(Finder f, {double wobble = 0}) async {
@@ -112,10 +126,12 @@ void main() {
       note('Q-open', 'INFO', state('fresh open'));
 
       await fingerTap(find.byKey(const ValueKey<String>('stripPage3')));
+      note('Q-border-4', thick() == '[3]' ? 'PASS' : 'FAIL', 'thick border on ${thick()} (want [3])');
       note('Q-tap-4', label(4) && stripCurrent() == 3 ? 'PASS' : 'FAIL', state('after finger tap on thumb 4'));
       await fingerTap(find.byKey(const ValueKey<String>('stripPage2')), wobble: 5);
       note('Q-tap-3-wobble', label(3) && stripCurrent() == 2 ? 'PASS' : 'FAIL', state('after wobbly tap on thumb 3'));
       await fingerTap(find.byKey(const ValueKey<String>('stripPage5')));
+      note('Q-border-6', thick() == '[5]' ? 'PASS' : 'FAIL', 'thick border on ${thick()} (want [5])');
       note('Q-tap-6', stripCurrent() == 5 ? 'PASS' : 'FAIL', state('after tap thumb 6'));
 
       // Far tap: scroll the strip down, tap a visible later thumb.
@@ -126,6 +142,7 @@ void main() {
       await fingerTap(far);
       note('Q-tap-far', 'INFO', state('after far tap'));
       final int farCur = stripCurrent();
+      note('Q-border-far', thick() == '[$farCur]' ? 'PASS' : 'FAIL', 'thick border on ${thick()} (want [$farCur])');
       note('Q-tap-far-ok', farCur >= 10 && label(farCur + 1) ? 'PASS' : 'FAIL', 'strip.current=$farCur label=${label(farCur + 1)}');
 
       // Reorder: move thumb at current visible position up to the top.
@@ -145,6 +162,7 @@ void main() {
       note('Q-reorder', 'INFO', 'order ${d.pagePaths.take(6).map(p.basename).join(',')} | ${state('after reorder')}');
       final int afterReorder = stripCurrent();
       final String shown = List<int>.generate(22, (int i) => i + 1).where(label).join(',');
+      note('Q-border-reorder', thick() == '[$afterReorder]' ? 'PASS' : 'FAIL', 'thick border on ${thick()} (want [$afterReorder])');
       note('Q-reorder-consistent', shown == '${afterReorder + 1}' ? 'PASS' : 'FAIL', 'strip.current=$afterReorder, label shows page(s) $shown');
 
       // "Restart": forget remembered page, reopen.
@@ -153,6 +171,7 @@ void main() {
       final String shown2 = List<int>.generate(22, (int i) => i + 1).where(label).join(',');
       note('Q-restart-consistent', shown2 == '${stripCurrent() + 1}' ? 'PASS' : 'FAIL', 'strip.current=${stripCurrent()}, label shows page(s) $shown2');
       await fingerTap(find.byKey(const ValueKey<String>('stripPage3')));
+      note('Q-border-restart', thick() == '[3]' ? 'PASS' : 'FAIL', 'thick border on ${thick()} (want [3])');
       note('Q-restart-tap', stripCurrent() == 3 && label(4) ? 'PASS' : 'FAIL', state('tap thumb 4 after reopen'));
     } catch (e, st) {
       note('Q-error', 'FAIL', '$e ${st.toString().split('\n').take(5).join(' / ')}');

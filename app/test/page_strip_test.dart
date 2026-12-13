@@ -48,6 +48,36 @@ void main() {
     expect(PageStrip.shouldShow(pageCount: 9, editing: true), isFalse);
   });
 
+  double borderOf(WidgetTester t, int i) {
+    final Finder box = find.descendant(of: find.byKey(ValueKey<String>('stripPage$i')), matching: find.byType(DecoratedBox)).first;
+    final BoxDecoration d = t.widget<DecoratedBox>(box).decoration as BoxDecoration;
+    return (d.border! as Border).top.width;
+  }
+
+  testWidgets('the drawn border follows the tapped thumbnail (thick on exactly one)', (WidgetTester t) async {
+    int current = 0;
+    late StateSetter setHost;
+    await t.pumpWidget(StatefulBuilder(builder: (BuildContext c, StateSetter ss) {
+      setHost = ss;
+      return host(current: current, onSelect: (int i) => ss(() => current = i), onReorder: (int a, int b) {});
+    }));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(borderOf(t, 0), 2.5);
+    expect(borderOf(t, 2), 1);
+    for (final int target in <int>[2, 1, 3, 0]) {
+      final Offset c = t.getCenter(find.byKey(ValueKey<String>('stripPage$target')));
+      final TestGesture g = await t.startGesture(c);
+      await t.pump(const Duration(milliseconds: 100));
+      await g.up();
+      await t.pump(const Duration(milliseconds: 400));
+      expect(current, target);
+      for (int i = 0; i < 4; i++) {
+        expect(borderOf(t, i), i == target ? 2.5 : 1, reason: 'after tapping $target, thumb $i');
+      }
+    }
+    setHost(() {});
+  });
+
   testWidgets('tap selects that page', (WidgetTester t) async {
     int? picked;
     await t.pumpWidget(host(current: 0, onSelect: (int i) => picked = i, onReorder: (int a, int b) {}));
